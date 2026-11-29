@@ -10,6 +10,29 @@ class OrganizationSelectionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_user_pages_work_before_organization_tables_are_created(): void
+    {
+        $this->setupOrganization();
+        \Illuminate\Support\Facades\Schema::drop('report_units');
+        \Illuminate\Support\Facades\Schema::drop('report_divisions');
+        foreach (['users.index', 'users.create'] as $route) {
+            $this->get(route($route))->assertOk()->assertSee('D1');
+        }
+        $this->get(route('users.edit', AppUser::firstOrFail()))->assertOk()->assertSee('U1');
+        $options = \App\Support\ReportAccess::options();
+        $this->assertContains('D1', $options['divisions']);
+        $this->assertArrayHasKey(json_encode(['D1', 'U1']), $options['units']);
+    }
+
+    public function test_user_pages_work_with_older_report_schema(): void
+    {
+        $this->setupOrganization();
+        \Illuminate\Support\Facades\Schema::table('official_reports', fn ($table) => $table->dropColumn('unit'));
+        $this->get(route('users.index'))->assertOk()->assertSee('D1');
+        \Illuminate\Support\Facades\Schema::drop('official_reports');
+        $this->get(route('users.create'))->assertOk()->assertSee('U1');
+    }
+
     private function setupOrganization(): AppUser
     {
         config(['security.admin_two_factor.enabled' => false]);

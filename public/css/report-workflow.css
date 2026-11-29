@@ -1,4 +1,6 @@
 [hidden]{display:none!important}
+#report-builder.print-preview .builder-organization{display:none}
+@media print{.builder-organization{display:none!important}}
 .report-paper .paper-header{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);direction:rtl;align-items:center;gap:16px;break-inside:avoid}
 .report-paper .paper-identity{text-align:right;min-width:0}
 .report-paper .paper-header h2{font-size:16px;line-height:1.8;margin:6px 0}

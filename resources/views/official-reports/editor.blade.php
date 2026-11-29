@@ -13,6 +13,14 @@
     <div class="section-actions"><button type="button" id="confirm-preview-print" class="primary">طباعة / حفظ PDF</button><button type="button" id="exit-print-preview">العودة للتحرير</button><a href="{{ route('official-reports.index') }}">قائمة التقارير</a></div>
 </div>
 <button type="button" id="open-print-preview" class="open-print-preview">معاينة كاملة قبل الطباعة</button>
+<section class="control-card builder-organization" aria-label="الشعبة والوحدة">
+    <h2>الشعبة والوحدة</h2>
+    <div class="field-grid">
+        <label>الشعبة<select id="field-division" required><option value="">اختر الشعبة</option>@foreach(\App\Support\ReportAccess::options()['divisions'] as $divisionOption)<option value="{{ $divisionOption }}">{{ $divisionOption }}</option>@endforeach</select></label>
+        <label>الوحدة (اختياري)<select id="field-unit"><option value="">بدون وحدة / اختر الوحدة</option></select></label>
+    </div>
+    <p class="hint">تُحدّد الشعبة والوحدة تلقائيًا من بيانات المنتسب عند إنشاء تقرير جديد، ويمكنك تغييرهما.</p>
+</section>
 @include('official-reports.workflow')
 <div class="builder-grid">
 <div class="builder-controls">
@@ -21,11 +29,9 @@
 <section class="control-card" data-workflow="source"><h2>مكتبة قوالب التقارير</h2><p class="hint">اختر قالبًا لكل تقرير جديد. تُجلب أحدث نسخة منشورة عند فتح المكتبة أو تحديثها.</p><button type="button" id="refresh-templates">تحديث المكتبة</button><p id="template-status" role="status" aria-live="polite"></p><div id="template-library"></div><label>طريقة التطبيق<select id="template-mode"><option value="design" {{ $report ? 'selected' : '' }}>تغيير المظهر فقط مع الاحتفاظ بالبيانات</option><option value="full" {{ $report ? '' : 'selected' }}>تطبيق الفقرات والجداول أيضًا</option></select></label><label>وصف قالب جديد بالذكاء الاصطناعي<textarea id="template-prompt" maxlength="1000" rows="3" placeholder="تقرير أسبوعي للصيانة يتضمن جدول الأعطال والمتابعة"></textarea></label><p class="hint">يُرسل الوصف فقط إلى مزود الذكاء الاصطناعي الحالي. راجع القالب قبل استخدامه أو تنزيله.</p><button type="button" id="generate-template" {{ $aiEnabled ? '' : 'disabled' }}>إنشاء قالب بالذكاء الاصطناعي</button><div id="generated-template"></div></section>
 <section class="control-card" data-workflow="details"><h2> بيانات التقرير</h2>
 <label>عنوان التقرير<input id="field-title" required maxlength="255"></label>
-<label>الشعبة<select id="field-division" required><option value="">اختر الشعبة</option>@foreach(\App\Support\ReportAccess::options()['divisions'] as $divisionOption)<option value="{{ $divisionOption }}">{{ $divisionOption }}</option>@endforeach</select></label>
-<p class="hint">تُحدّد الشعبة والوحدة تلقائيًا من بيانات المنتسب عند إنشاء تقرير جديد، ويمكنك تغييرهما.</p>
 <div class="field-grid"><label>نوع التقرير<select id="field-frequency"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly">شهري</option></select></label><label>العدد<input id="field-number" maxlength="100"></label></div>
 <div class="field-grid"><label>من<input type="date" id="field-starts_on"></label><label>إلى<input type="date" id="field-ends_on"></label></div>
-<label>الوحدة (اختياري)<select id="field-unit"><option value="">بدون وحدة / اختر الوحدة</option></select></label><label>تاريخ الإعداد<input type="date" id="field-prepared_on"></label>
+<label>تاريخ الإعداد<input type="date" id="field-prepared_on"></label>
 <div class="field-grid"><label>إعداد التقرير<input id="field-author" maxlength="255"></label><label>مسؤول الشعبة / الوحدة<input id="field-manager" maxlength="255"></label></div>
 <label>المرفقات المشار إليها<textarea id="field-attachments" rows="2" placeholder="وصف المرفقات وأرقامها؛ ترفق المستندات عند التسليم"></textarea></label>
 </section>
