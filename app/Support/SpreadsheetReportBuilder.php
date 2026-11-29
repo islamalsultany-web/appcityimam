@@ -24,6 +24,10 @@ class SpreadsheetReportBuilder
         $records = 0;
         $sheetCount = 0;
         $detected = [];
+        $contentSummaries = [];
+        $recordExamples = [];
+        $exampleBudget = 20000;
+        $examplesExcerpted = false;
         foreach ($files as $file) {
             $path = $file->getRealPath();
             $type = strtolower($file->getClientOriginalExtension()) === 'xlsx' ? 'Xlsx' : 'Xls';
@@ -79,6 +83,15 @@ class SpreadsheetReportBuilder
                         return true;
                     }));
                     $numeric = $this->numericSummary($columns, $analysisRows, $name);
+                    $contentSummaries[] = $name.":\n".SpreadsheetContentSummary::describe($columns, $analysisRows, $numeric['notes']);
+                    $examples = SpreadsheetContentSummary::examples($columns, $analysisRows);
+                    if (count($examples) < count($analysisRows)) $examplesExcerpted = true;
+                    foreach ($examples as $example) {
+                        $size = mb_strlen(json_encode($example, JSON_UNESCAPED_UNICODE));
+                        if ($size > $exampleBudget) { $examplesExcerpted = true; continue; }
+                        $recordExamples[] = ['source' => $name, 'cells' => $example];
+                        $exampleBudget -= $size;
+                    }
                     $sheetNotes = 'تعتمد الرسوم والإحصاءات على صفوف البيانات، مع استبعاد صفوف الإجمالي المعنونة في أول عمودين لتجنب العد المكرر. لا تُحسب الصيغ مجددًا؛ تُقرأ نتائجها المحفوظة في الملف فقط.';
                     if ($numeric['notes']) {
                         $sheetNotes .= "\n".implode("\n", $numeric['notes']);
@@ -104,17 +117,15 @@ class SpreadsheetReportBuilder
         $labels = ['tasks' => 'المهام والمتابعة', 'hr' => 'الموارد البشرية', 'maintenance' => 'صيانة الأجهزة', 'general' => 'البيانات'];
         $kind = count(array_unique($detected)) === 1 ? $detected[0] : 'general';
         $colors = ['tasks' => '#2563a6', 'hr' => '#7c3e95', 'maintenance' => '#b45b20', 'general' => '#176354'];
-        $summary = 'تم تحليل '.count($files).' ملف Excel، تتضمن '.count($sources).' ورقة بيانات و'.$records.' سجلًا. يمثل كل صف غير فارغ بعد العناوين سجلًا، وقد تشمل البيانات صفوف إجمالي من الملف الأصلي. الأرقام والمخططات مستخرجة من البيانات كما وردت دون افتراض إنجاز أو غياب أو أعطال غير مسجلة.';
-        foreach ($sources as $source) {
-            $summary .= "\n".$source['name'].': '.$source['rows'].' سجلًا، '.$source['columns'].' عمودًا.';
-        }
-        $summary .= "\n".implode("\n", $warnings);
+        $summary = implode("\n\n", $contentSummaries);
+        if ($warnings) $summary .= "\n\nملاحظات القراءة:\n".implode("\n", $warnings);
         array_unshift($sections, ['title' => 'ملخص الملفات وملاحظات القراءة', 'body' => $summary, 'enabled' => true, 'columns' => [], 'rows' => []]);
         return ['title' => 'تقرير '.$labels[$kind].' من ملفات Excel', 'theme' => 'modern', 'accent' => $colors[$kind], 'font' => 'cairo', 'chart' => 'none',
             'metrics' => [['label' => 'الملفات', 'value' => count($files), 'unit' => 'ملف'], ['label' => 'أوراق البيانات', 'value' => count($sources), 'unit' => 'ورقة'], ['label' => 'السجلات', 'value' => $records, 'unit' => 'سجل']],
             'sections' => $sections, 'charts' => $charts, 'warnings' => $warnings,
-            // Only aggregates are supplied to the optional AI, never source rows.
-            'analysis' => ['records' => $records, 'sheets' => count($sources), 'domain' => $labels[$kind], 'charts' => $charts]];
+            // Findings are calculated from all detail rows; narrative examples are explicitly bounded.
+            'analysis' => ['domain' => $labels[$kind], 'record_findings' => mb_substr($summary, 0, 30000), 'findings_excerpted' => mb_strlen($summary) > 30000,
+                'record_examples' => $recordExamples, 'examples_excerpted' => $examplesExcerpted]];
     }
 
     private function readRows($reader, string $path, array $info, int $headerRow, bool &$formulaMissing): \Generator

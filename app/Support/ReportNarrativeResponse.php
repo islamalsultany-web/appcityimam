@@ -25,6 +25,7 @@ class ReportNarrativeResponse
             $result = [];
             foreach ([
                 'summary' => ['summary', 'performance_summary', 'ملخص الأداء', 'ملخص_الأداء'],
+                'analysis' => ['analysis', 'analytical_reading', 'قراءة تحليلية', 'القراءة التحليلية', 'التحليل'],
                 'challenges' => ['challenges', 'التحديات', 'المعوقات'],
                 'plan' => ['plan', 'next_period_plan', 'next_month_plan', 'خطة الفترة المقبلة', 'خطة الشهر المقبل', 'الخطة'],
             ] as $key => $aliases) {
@@ -36,7 +37,7 @@ class ReportNarrativeResponse
                     break;
                 }
             }
-            if (count($result) === 3) return $result;
+            if (count($result) === 4) return $result;
         }
         return null;
     }

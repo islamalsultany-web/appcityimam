@@ -19,6 +19,7 @@
     const names = {daily: 'اليومي', weekly: 'الأسبوعي', monthly: 'الشهري', semiannual: 'نصف السنوي', annual: 'السنوي'};
     let narrativeTimer, narrativeBusy = false, lastNarrativeAttempt = null;
     const generatedNarratives = new Map();
+    if (!config.report) ReportNarrative.ensureSections(state);
     state.content.charts ??= [];
     let chart, dirty = false, aiTarget = null, aiBusy = false, aiSummaryPending = false;
     let importedCharts = [], previewPage = 0, renderTimer, printPreview = false, printPrepared = false;
@@ -248,6 +249,7 @@
             state.frequency = template.frequency;
             if (defaultTitle) state.title = `التقرير ${names[state.frequency]} لأعمال الشعبة / الوحدة`;
         }
+        if ($('template-mode').value === 'full') ReportNarrative.ensureSections(state);
         aiTarget = null; $('ai-result').hidden = true;
         syncFields(); renderSections(); changed(); status('تم تطبيق القالب. احفظ التقرير للاحتفاظ به.');
     }
@@ -306,6 +308,7 @@
                 if (!confirm('هل تريد استبدال الفقرات والجداول بالقالب؟ ستُحذف نصوص الفقرات وصفوفها الحالية.')) return;
                 state.content.sections = t.sections.map(s => ({title: s.title, enabled: s.enabled, columns: [...s.columns], body: '', rows: []}));
                 if (t.frequency) { state.frequency = t.frequency; }
+                ReportNarrative.ensureSections(state);
             }
             ['theme', 'accent', 'font', 'chart'].forEach(k => state.content[k] = t[k]); syncFields(); renderSections(); changed(); status('تم تطبيق القالب. احفظ التقرير للاحتفاظ به.');
         } catch (error) { status(error instanceof SyntaxError ? 'تعذر قراءة JSON. اختر قالبًا صالحًا.' : error.message, true); } finally { event.target.value = ''; }
@@ -394,6 +397,7 @@
         if (!confirm('سيتم استبدال الفقرات والجداول والمؤشرات والرسوم والتصميم الحالية بنتيجة ملفات Excel. متابعة؟')) return;
         state.title = excelResult.title;
         ['theme', 'accent', 'font', 'chart', 'metrics', 'sections', 'charts'].forEach(key => state.content[key] = structuredClone(excelResult[key]));
+        ReportNarrative.ensureSections(state);
         aiTarget = null; $('ai-result').hidden = true;
         syncFields(); renderSections(); renderMetrics(); renderImportedCharts(); changed(); resetExcel();
         status('تم تطبيق تقرير Excel. راجع الجداول والرسوم والتحليل ثم احفظ التقرير.');
@@ -414,10 +418,10 @@
         const targets = Object.fromEntries(Object.keys(titles).map(key => [key, state.content.sections.find(s => ReportNarrative.kind(s.title) === key)]));
         const writable = s => !s || !(s.body || '').trim() || generatedNarratives.get(s) === s.body;
         if (!force && Object.values(targets).every(s => !writable(s))) return;
-        if (force && Object.values(targets).some(s => s && (s.body || '').trim()) && !confirm('سيتم تحديث الملخص والتحديات والخطة. هل تريد استبدال نصوص هذه الفقرات بالتحليل الجديد؟')) return;
+        if (force && Object.values(targets).some(s => s && (s.body || '').trim()) && !confirm('سيتم تحديث الملخص والقراءة التحليلية والتحديات والخطة. هل تريد استبدال نصوص هذه الفقرات بالتحليل الجديد؟')) return;
         const before = Object.fromEntries(Object.entries(targets).map(([key, s]) => [key, s?.body || '']));
         narrativeBusy = true; lastNarrativeAttempt = evidence; $('generate-narrative').disabled = true;
-        message.textContent = 'جارٍ تحليل البيانات وتوليد ملخص الأداء والتحديات والخطة…';
+        message.textContent = 'جارٍ تحليل البيانات وتوليد ملخص الأداء والقراءة التحليلية والتحديات والخطة…';
         try {
             const result = await request(config.narrativeUrl, 'POST', {frequency: state.frequency, evidence});
             if (!force && !$('auto-narrative').checked) { message.textContent = 'تم إيقاف التوليد التلقائي؛ بقيت النصوص دون تغيير.'; return; }

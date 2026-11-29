@@ -9,13 +9,13 @@ class ReportNarrativeResponseTest extends TestCase
 {
     public function test_common_provider_formats_are_normalized_without_losing_sections(): void
     {
-        $expected = ['summary' => 'الأداء', 'challenges' => 'تحديات', 'plan' => 'الخطة'];
+        $expected = ['summary' => 'الأداء', 'analysis' => 'تحليل', 'challenges' => 'تحديات', 'plan' => 'الخطة'];
         $json = json_encode($expected, JSON_UNESCAPED_UNICODE);
         foreach ([$json, "```json\n$json\n```", "إليك التقرير:\n$json\nانتهى", json_encode(['narrative' => $expected]), [['type' => 'text', 'text' => $json]]] as $content) {
             $this->assertSame($expected, ReportNarrativeResponse::parse($content));
         }
         $this->assertSame($expected, ReportNarrativeResponse::parse(json_encode([
-            'ملخص الأداء' => ['الأداء'], 'التحديات' => ['تحديات'], 'خطة الشهر المقبل' => ['الخطة'],
+            'ملخص الأداء' => ['الأداء'], 'القراءة التحليلية' => ['تحليل'], 'التحديات' => ['تحديات'], 'خطة الشهر المقبل' => ['الخطة'],
         ])));
     }
 

@@ -11,8 +11,8 @@
         </select></label>
         <label>رقم صف عناوين الأعمدة<input id="excel-header-row" type="number" min="1" value="1"></label>
     </div>
-    <label class="excel-ai-option"><input id="excel-use-ai" type="checkbox" {{ $aiEnabled ? '' : 'disabled' }}> إضافة تحليل وتوصيات بالذكاء الاصطناعي</label>
-    <p class="hint">{{ $aiEnabled ? 'عند تفعيل هذا الخيار تُرسل الإحصاءات وعناوين الرسوم وقيم الفئات إلى مزود الذكاء الاصطناعي المهيأ، دون صفوف الجداول الأصلية. راجع النتائج قبل اعتمادها.' : 'التحليل المحلي متاح الآن. لتفعيل الذكاء الاصطناعي اضبط إعدادات REPORT_AI على الخادم.' }}</p>
+    <label class="excel-ai-option"><input id="excel-use-ai" type="checkbox" {{ $aiEnabled ? 'checked' : 'disabled' }}> تلخيص مضمون السجلات بالذكاء الاصطناعي</label>
+    <p class="hint">{{ $aiEnabled ? 'تُستخرج الأعمال والحالات والنتائج من السجلات، وتُرسل النتائج المحسوبة وأمثلة من القيم النصية إلى مزود الذكاء الاصطناعي لصياغة ملخص قابل للتعديل. راجع الملخص قبل اعتماده.' : 'يُلخّص البرنامج قيم الأعمال والحالات المسجلة محليًا. تتطلب الصياغة بالذكاء الاصطناعي تفعيل إعدادات REPORT_AI على الخادم.' }}</p>
     <label>توجيهات التحليل الاختيارية<textarea id="excel-instruction" rows="2" maxlength="1000" placeholder="مثال: ركّز على توزيع حالات المهام ونقاط المتابعة"></textarea></label>
     <button type="button" id="analyze-excel" class="primary">قراءة الملفات وإنشاء التقرير</button>
     <button type="button" id="cancel-excel" hidden>إلغاء العملية</button>

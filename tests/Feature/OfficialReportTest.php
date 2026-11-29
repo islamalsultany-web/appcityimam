@@ -46,11 +46,11 @@ class OfficialReportTest extends TestCase
     {
         config(['reporting.ai.key' => 'test-key', 'reporting.ai.model' => 'test-model', 'reporting.ai.endpoint' => 'https://example.test/chat']);
         $this->actingAs($this->user());
-        $texts = ['summary' => 'تم إنجاز الأعمال المسجلة.', 'challenges' => 'لم تسجل تحديات محددة.', 'plan' => 'مقترح: متابعة الأعمال المتبقية.'];
+        $texts = ['summary' => 'تم إنجاز الأعمال المسجلة.', 'analysis' => 'يرتبط التأخير بالأعمال المعلقة وفق السجلات.', 'challenges' => 'لم تسجل تحديات محددة.', 'plan' => 'مقترح: متابعة الأعمال المتبقية.'];
         Http::fake(['example.test/*' => Http::response(['choices' => [['message' => ['content' => json_encode($texts)]]]])]);
         foreach (\App\Support\ReportPeriods::LABELS as $frequency => $label) {
             $this->postJson(route('official-reports.generate-narrative'), ['frequency' => $frequency, 'evidence' => json_encode(['rows' => [['عمل', 'مكتمل']]])])
-                ->assertOk()->assertJsonPath('narrative.summary', $texts['summary'])->assertJsonPath('narrative.challenges', $texts['challenges'])->assertJsonPath('narrative.plan', $texts['plan']);
+                ->assertOk()->assertJsonPath('narrative.summary', $texts['summary'])->assertJsonPath('narrative.analysis', $texts['analysis'])->assertJsonPath('narrative.challenges', $texts['challenges'])->assertJsonPath('narrative.plan', $texts['plan']);
         }
         $this->assertDatabaseCount('official_reports', 0);
         Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'العام المقبل'));
@@ -60,7 +60,7 @@ class OfficialReportTest extends TestCase
     {
         config(['reporting.ai.key' => 'test-key', 'reporting.ai.model' => 'test-model', 'reporting.ai.endpoint' => 'https://example.test/chat']);
         $this->actingAs($this->user());
-        $texts = ['summary' => 'ملخص', 'challenges' => 'تحديات', 'plan' => 'خطة'];
+        $texts = ['summary' => 'ملخص', 'analysis' => 'تحليل', 'challenges' => 'تحديات', 'plan' => 'خطة'];
         Http::fake(['example.test/*' => Http::sequence()
             ->push(['choices' => [['message' => ['content' => 'رد غير منظم']]]])
             ->push(['choices' => [['message' => ['content' => "```json\n".json_encode($texts)."\n```"]]]])]);

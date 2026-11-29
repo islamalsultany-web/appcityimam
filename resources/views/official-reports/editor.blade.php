@@ -26,11 +26,11 @@
 <div class="builder-controls">
 @include('official-reports.excel-import')
 <section class="control-card" data-workflow="writing">
-    <h2>ملخص الأداء والتحديات وخطة الفترة المقبلة</h2>
+    <h2>ملخص الأداء والقراءة التحليلية والتحديات وخطة الفترة المقبلة</h2>
     <label><input type="checkbox" id="auto-narrative" {{ $aiEnabled ? 'checked' : 'disabled' }}> توليد تلقائي بالذكاء الاصطناعي بعد إدخال البيانات أو تطبيق ملفات Excel</label>
     <p class="hint">تُضاف النصوص إلى فقرات التقرير ويمكنك تعديلها. التحديث التلقائي يحافظ على تعديلاتك اليدوية. للملفات الكبيرة تُحلّل عينة من الصفوف مع المؤشرات المتاحة، ويُوضّح ذلك في الملخص.</p>
     @unless($aiEnabled)<p class="hint">الذكاء الاصطناعي غير مفعّل حاليًا على الخادم. يمكنك تحرير الفقرات يدويًا.</p>@endunless
-    <button type="button" id="generate-narrative" {{ $aiEnabled ? '' : 'disabled' }}>توليد / تحديث الملخص والتحديات والخطة</button>
+    <button type="button" id="generate-narrative" {{ $aiEnabled ? '' : 'disabled' }}>توليد / تحديث الملخص والقراءة التحليلية والتحديات والخطة</button>
     <p id="narrative-status" class="hint" role="status" aria-live="polite"></p>
 </section>
 <section class="control-card" data-workflow="writing"><h2>اجعل التقرير مفيدًا لاتخاذ القرار</h2><p class="hint">اكتب النتيجة، ما يدعمها من أرقام، ثم الإجراء المطلوب والمسؤول وموعد المتابعة. هذه الأزرار تضيف فقرات فارغة لتعبئتها بوقائعك.</p><div class="section-actions"><button type="button" data-add-outline="summary">+ ملخص تنفيذي</button><button type="button" data-add-outline="findings">+ نتائج رئيسية</button><button type="button" data-add-outline="actions">+ خطة إجراءات</button></div><button type="button" id="generate-executive-summary" {{ $aiEnabled ? '' : 'disabled' }}>اقتراح ملخص من محتوى التقرير بالذكاء الاصطناعي</button><p class="hint">يُرسل المحتوى الظاهر والمؤشرات إلى المزود عند الطلب، ويظهر الملخص للمراجعة قبل إضافته.</p></section>

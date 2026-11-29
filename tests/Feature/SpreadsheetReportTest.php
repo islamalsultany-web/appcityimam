@@ -101,7 +101,7 @@ class SpreadsheetReportTest extends TestCase
             ->assertJsonPath('sections.1.columns', ['اسم الجهاز', 'الملاحظة'])->assertJsonPath('metrics.2.value', 1);
     }
 
-    public function test_ai_receives_aggregates_only_and_failure_keeps_local_report(): void
+    public function test_ai_summarizes_record_contents_in_the_summary_section_and_failure_keeps_local_findings(): void
     {
         $this->login();
         config(['reporting.ai.key' => 'key', 'reporting.ai.model' => 'model', 'reporting.ai.endpoint' => 'https://ai.example.test/chat']);
@@ -110,11 +110,31 @@ class SpreadsheetReportTest extends TestCase
         ])->push([], 500);
         $rows = [[['اسم الموظف', 'الحالة'], ['PRIVATE_EMPLOYEE', 'حاضر']]];
         $this->analyze([$this->excel($rows)], ['use_ai' => '1'])->assertOk()->assertJsonPath('ai_used', true)
-            ->assertJsonPath('sections.2.body', 'تحليل مقترح وفق الإحصاءات.');
+            ->assertJsonPath('sections.0.body', 'تحليل مقترح وفق الإحصاءات.');
         Http::assertSent(fn ($request) => ! str_contains($request->body(), 'PRIVATE_EMPLOYEE') && $request['model'] === 'model');
         $response = $this->analyze([$this->excel($rows)], ['use_ai' => '1'])->assertOk()->assertJsonPath('ai_used', false);
         $this->assertNotEmpty($response->json('warnings'));
         $this->assertDatabaseCount('official_reports', 0);
+    }
+
+    public function test_summary_describes_work_and_statuses_instead_of_file_inventory(): void
+    {
+        $this->login();
+        $rows = [[['المهمة', 'الحالة', 'عدد الأجهزة'], ['إصلاح الشبكة', 'منجزة', 2], ['تحديث النظام', 'قيد التنفيذ', 3], ['المجموع', '', 5]]];
+        $data = $this->analyze([$this->excel($rows)])->assertOk()->json();
+        $summary = $data['sections'][0]['body'];
+        $this->assertStringContainsString('إصلاح الشبكة', $summary);
+        $this->assertStringContainsString('قيد التنفيذ', $summary);
+        $this->assertStringContainsString('مجموع 5', $summary);
+        $this->assertStringNotContainsString('تم تحليل', $summary);
+        $this->assertStringNotContainsString('المجموع (1)', $summary);
+        config(['reporting.ai.key' => 'key', 'reporting.ai.model' => 'model', 'reporting.ai.endpoint' => 'https://ai.example.test/chat']);
+        Http::fake(['ai.example.test/*' => Http::response(['choices' => [['message' => ['content' => 'أُصلحت الشبكة، وتحديث النظام قيد التنفيذ.']]]])]);
+        $this->analyze([$this->excel($rows)], ['use_ai' => '1'])->assertOk()->assertJsonPath('sections.0.body', 'أُصلحت الشبكة، وتحديث النظام قيد التنفيذ.');
+        Http::assertSent(function ($request) {
+            $analysis = json_decode(explode("\n", $request['messages'][1]['content'], 2)[1] ?? $request['messages'][1]['content'], true);
+            return isset($analysis['record_examples'][0]['cells']) && str_contains($analysis['record_findings'], 'إصلاح الشبكة');
+        });
     }
 
     public function test_invalid_and_empty_workbooks_are_rejected(): void

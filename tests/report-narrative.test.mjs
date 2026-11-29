@@ -9,8 +9,8 @@ test('manual and Excel data form evidence while generated text does not trigger 
     const value = state(), generated = new Map();
     const before = ReportNarrative.evidence(value, generated);
     assert.equal(JSON.parse(before).sections[0].body, 'إصلاح جهازين');
-    const narrative = {summary: 'ملخص', challenges: 'تحديات', plan: 'خطة'};
-    assert.equal(ReportNarrative.apply(value, narrative, generated, {}, {}, false), 3);
+    const narrative = {summary: 'ملخص', analysis: 'تحليل السجلات', challenges: 'تحديات', plan: 'خطة'};
+    assert.equal(ReportNarrative.apply(value, narrative, generated, {}, {}, false), 4);
     assert.equal(ReportNarrative.evidence(value, generated), before);
     const target = value.content.sections.find(s => s.title === 'ملخص الأداء');
     target.body = 'تعديل يدوي';
@@ -20,14 +20,14 @@ test('manual and Excel data form evidence while generated text does not trigger 
     assert.equal(target.body, 'تعديل يدوي');
     ReportNarrative.apply(value, narrative, generated, targets, bodies, true);
     assert.equal(target.body, narrative.summary);
-    assert.equal(value.content.sections.length, 4);
+    assert.equal(value.content.sections.length, 5);
 });
 
 test('in-flight changes to a target are never overwritten even during explicit regeneration', () => {
     const value = state(), target = section('التحديات', 'قبل');
     value.content.sections.push(target);
     target.body = 'بعد';
-    ReportNarrative.apply(value, {summary: 'S', challenges: 'C', plan: 'P'}, new Map(), {challenges: target}, {challenges: 'قبل'}, true);
+    ReportNarrative.apply(value, {summary: 'S', analysis: 'A', challenges: 'C', plan: 'P'}, new Map(), {challenges: target}, {challenges: 'قبل'}, true);
     assert.equal(target.body, 'بعد');
 });
 
@@ -47,5 +47,21 @@ test('no evidence generates no request and next-period headings cover all five r
     for (const [frequency, phrase] of Object.entries({daily: 'اليوم', weekly: 'الأسبوع', monthly: 'الشهر', semiannual: 'النصف السنوي', annual: 'العام'})) {
         assert.match(ReportNarrative.titles(frequency).plan, new RegExp(phrase));
         assert.equal(ReportNarrative.kind(ReportNarrative.titles(frequency).plan), 'plan');
+        assert.equal(ReportNarrative.kind(ReportNarrative.titles(frequency).analysis), 'analysis');
+    }
+});
+
+test('all templates receive editable analysis, challenges, and a plan for their period without duplicates', () => {
+    for (const frequency of Object.keys(ReportNarrative.next)) {
+        const value = state(); value.frequency = frequency;
+        value.content.sections.push(section('خطة الشهر المقبل', 'خطة مكتوبة يدويًا'));
+        ReportNarrative.ensureSections(value);
+        ReportNarrative.ensureSections(value);
+        for (const key of ['summary', 'analysis', 'challenges', 'plan']) {
+            assert.equal(value.content.sections.filter(s => ReportNarrative.kind(s.title) === key).length, 1);
+        }
+        const plan = value.content.sections.find(s => ReportNarrative.kind(s.title) === 'plan');
+        assert.equal(plan.title, ReportNarrative.titles(frequency).plan);
+        assert.equal(plan.body, 'خطة مكتوبة يدويًا');
     }
 });

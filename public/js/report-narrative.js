@@ -1,9 +1,10 @@
 (() => {
     'use strict';
     const next = {daily: 'اليوم المقبل', weekly: 'الأسبوع المقبل', monthly: 'الشهر المقبل', semiannual: 'النصف السنوي المقبل', annual: 'العام المقبل'};
-    const titles = frequency => ({summary: 'ملخص الأداء', challenges: 'التحديات', plan: 'خطة ' + next[frequency]});
+    const titles = frequency => ({summary: 'ملخص الأداء', analysis: 'قراءة تحليلية مقترحة بالذكاء الاصطناعي — للمراجعة', challenges: 'التحديات', plan: 'خطة ' + next[frequency]});
     function kind(title) {
-        if (/ملخص الأداء|ملخص تنفيذي|الملخص التنفيذي|موجز (اليوم|الأسبوع|الشهر|التقرير|عام)/.test(title)) return 'summary';
+        if (/قراءة تحليلية|القراءة التحليلية|تحليل الأداء|التحليل الإداري/.test(title)) return 'analysis';
+        if (/ملخص الملفات وملاحظات القراءة|ملخص الأداء|ملخص تنفيذي|الملخص التنفيذي|موجز (اليوم|الأسبوع|الشهر|التقرير|عام)/.test(title)) return 'summary';
         if (/التحديات|المعوقات/.test(title)) return 'challenges';
         if (/خطة (اليوم|الأسبوع|الشهر|النصف|العام|الفترة)/.test(title)) return 'plan';
         return null;
@@ -25,7 +26,7 @@
             if (budget <= 0 || sections.length >= 60) { sampled = true; continue; }
             const rows = item.rows.slice(0, 12).map(row => row.slice(0, 20).map(cell => take(cell, 200)));
             if (rows.length < item.rows.length || item.columns.length > 20) sampled = true;
-            sections.push({title: take(item.title, 255), body: take(body, 3000), columns: item.columns.slice(0, 20).map(c => take(c, 100)), rows, total_rows: item.rows.length});
+            sections.push({title: take(item.title, 255), source_kind: kind(item.title) ? 'existing_draft' : 'record_data', body: take(body, 3000), columns: item.columns.slice(0, 20).map(c => take(c, 100)), rows, total_rows: item.rows.length});
         }
         const metrics = state.content.metrics.slice(0, 60);
         const charts = (state.content.charts || []).slice(0, 20).map(chart => ({title: take(chart.title, 255), labels: chart.labels.slice(0, 30).map(label => take(label, 100)), values: chart.values.slice(0, 30), unit: chart.unit}));
@@ -55,5 +56,12 @@
         });
         return applied;
     }
-    globalThis.ReportNarrative = {next, titles, kind, evidence, apply};
+    function ensureSections(state) {
+        for (const [key, title] of Object.entries(titles(state.frequency))) {
+            const existing = state.content.sections.find(s => kind(s.title) === key);
+            if (!existing) state.content.sections.push({title, body: '', enabled: true, columns: [], rows: []});
+            else if (key === 'plan') existing.title = title;
+        }
+    }
+    globalThis.ReportNarrative = {next, titles, kind, evidence, apply, ensureSections};
 })();
