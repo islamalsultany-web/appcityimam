@@ -56,6 +56,20 @@ class OfficialReportTest extends TestCase
         Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'العام المقبل'));
     }
 
+    public function test_ai_narrative_retries_invalid_format_and_accepts_fenced_json(): void
+    {
+        config(['reporting.ai.key' => 'test-key', 'reporting.ai.model' => 'test-model', 'reporting.ai.endpoint' => 'https://example.test/chat']);
+        $this->actingAs($this->user());
+        $texts = ['summary' => 'ملخص', 'challenges' => 'تحديات', 'plan' => 'خطة'];
+        Http::fake(['example.test/*' => Http::sequence()
+            ->push(['choices' => [['message' => ['content' => 'رد غير منظم']]]])
+            ->push(['choices' => [['message' => ['content' => "```json\n".json_encode($texts)."\n```"]]]])]);
+        $this->postJson(route('official-reports.generate-narrative'), ['frequency' => 'monthly', 'evidence' => '{"work":"completed"}'])
+            ->assertOk()->assertJsonPath('narrative', $texts);
+        Http::assertSentCount(2);
+        $this->assertDatabaseCount('official_reports', 0);
+    }
+
     public function test_ai_narrative_handles_invalid_output_provider_failure_and_missing_configuration(): void
     {
         $this->actingAs($this->user());
