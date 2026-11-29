@@ -52,8 +52,8 @@ Route::redirect('/users-index.html', '/users');
 Route::redirect('/users-create.html', '/users/create');
 Route::redirect('/users-excel.html', '/users/excel');
 
-// Reports are available to visitors; account checks still apply to signed-in users.
-Route::middleware(['admin.two.factor', 'secure.credentials'])->group(function (): void {
+// Reports require an authenticated account before opening the program.
+Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
     Route::post('/official-reports/uploads', [\App\Http\Controllers\OfficialReportController::class, 'startExcelUpload'])->name('official-reports.uploads.start');
     Route::post('/official-reports/uploads/{upload}', [\App\Http\Controllers\OfficialReportController::class, 'appendExcelUpload'])->name('official-reports.uploads.append');
     Route::delete('/official-reports/uploads/{upload}', [\App\Http\Controllers\OfficialReportController::class, 'deleteExcelUpload'])->name('official-reports.uploads.delete');

@@ -89,14 +89,13 @@ class OfficialReportController extends Controller
 
     public function index(Request $request)
     {
+        if (! AppAuth::user($request)) {
+            return redirect()->route('login.form');
+        }
         $filters = $request->validate(['q' => 'nullable|string|max:100', 'frequency' => 'nullable|in:daily,weekly,monthly']);
         $query = OfficialReport::query()
             ->when(! AdminRoleGuard::isAdmin(AppAuth::user($request)), function ($query) use ($request) {
-                if (AppAuth::id($request)) {
-                    $query->where('user_id', AppAuth::id($request));
-                } else {
-                    $query->whereNull('user_id')->where('guest_key', $this->guestKey($request));
-                }
+                $query->where('user_id', AppAuth::id($request));
             });
         $counts = ['total' => (clone $query)->count(), 'monthly' => (clone $query)->where('frequency', 'monthly')->count(),
             'recent' => (clone $query)->where('updated_at', '>=', now()->subDays(7))->count()];
@@ -112,16 +111,17 @@ class OfficialReportController extends Controller
 
     public function create(Request $request)
     {
+        if (! AppAuth::user($request)) {
+            return redirect()->route('login.form');
+        }
         return view('official-reports.editor', ['report' => null, 'aiEnabled' => $this->aiEnabled()]);
     }
 
     public function store(SaveOfficialReportRequest $request)
     {
+        abort_unless(AppAuth::id($request), 403);
         $report = new OfficialReport($request->validated());
         $report->user_id = AppAuth::id($request);
-        if ($report->user_id === null) {
-            $report->guest_key = $this->guestKey($request);
-        }
         $report->save();
 
         return response()->json(['url' => route('official-reports.edit', $report), 'message' => 'تم حفظ التقرير.'], 201);
@@ -233,18 +233,7 @@ class OfficialReportController extends Controller
     private function checkAccess(Request $request, OfficialReport $report): void
     {
         $userId = AppAuth::id($request);
-        $ownsGuestReport = $userId === null && $report->user_id === null && is_string($report->guest_key)
-            && hash_equals($report->guest_key, $this->guestKey($request));
         abort_unless(AdminRoleGuard::isAdmin(AppAuth::user($request))
-            || ($userId !== null && $report->user_id === $userId) || $ownsGuestReport, 403);
-    }
-
-    private function guestKey(Request $request): string
-    {
-        if (! $request->session()->has('official_reports_guest_token')) {
-            $request->session()->put('official_reports_guest_token', bin2hex(random_bytes(32)));
-        }
-
-        return hash('sha256', $request->session()->get('official_reports_guest_token'));
+            || ($userId !== null && $report->user_id === $userId), 403);
     }
 }

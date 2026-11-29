@@ -52,39 +52,22 @@ class OfficialReportTest extends TestCase
             ]];
     }
 
-    public function test_guests_can_manage_their_session_reports_without_exposing_other_reports(): void
+    public function test_stale_user_session_is_redirected_to_login(): void
     {
-        $owner = $this->user();
-        $private = new OfficialReport($this->payload());
-        $private->user_id = $owner->id;
-        $private->title = 'PRIVATE_ACCOUNT_REPORT';
-        $private->save();
-        $this->get(route('official-reports.index'))->assertOk()->assertDontSee('PRIVATE_ACCOUNT_REPORT');
-        $this->get(route('official-reports.create'))->assertOk()->assertSee('الدخول المباشر متاح')->assertSee('excel-files');
-        $this->postJson(route('official-reports.store'), $this->payload() + ['user_id' => $owner->id, 'guest_key' => 'forged'])->assertCreated();
-        $report = OfficialReport::whereNull('user_id')->firstOrFail();
-        $token = session('official_reports_guest_token');
-        $this->assertNotEmpty($token);
-        $this->assertSame(hash('sha256', $token), $report->guest_key);
-        $this->assertArrayNotHasKey('guest_key', $report->toArray());
-        $this->get(route('official-reports.edit', $report))->assertOk();
-        $this->get(route('official-reports.index'))->assertSee($report->title)->assertDontSee('PRIVATE_ACCOUNT_REPORT');
-        $this->get(route('official-reports.edit', $private))->assertForbidden();
-        $this->delete(route('official-reports.destroy', $private))->assertForbidden();
-        $this->withSession(['official_reports_guest_token' => 'another-visitor']);
-        $this->get(route('official-reports.index'))->assertOk()->assertDontSee($report->title);
-        $this->get(route('official-reports.edit', $report))->assertForbidden();
-        $this->putJson(route('official-reports.update', $report), $this->payload())->assertForbidden();
-        $this->delete(route('official-reports.destroy', $report))->assertForbidden();
-        $this->withSession(['official_reports_guest_token' => $token]);
-        $payload = $this->payload();
-        $payload['title'] = 'UPDATED_GUEST_REPORT';
-        $this->putJson(route('official-reports.update', $report), $payload)->assertOk();
-        $this->assertSame('UPDATED_GUEST_REPORT', $report->fresh()->title);
-        $this->delete(route('official-reports.destroy', $report))->assertRedirect(route('official-reports.index'));
-        $this->assertDatabaseHas('official_reports', ['id' => $private->id]);
+        $this->withSession(['auth_app_user_id' => 999999999])
+            ->get(route('official-reports.index'))
+            ->assertRedirect(route('login.form'))
+            ->assertSessionMissing('auth_app_user_id');
     }
 
+    public function test_guests_must_log_in_before_accessing_reports(): void
+    {
+        $this->get(route('official-reports.index'))->assertRedirect(route('login.form'));
+        $this->get(route('official-reports.create', ['start' => 'source']))->assertRedirect(route('login.form'));
+        $this->postJson(route('official-reports.store'), $this->payload())->assertRedirect(route('login.form'));
+        $this->postJson(route('official-reports.assist'), [])->assertRedirect(route('login.form'));
+        $this->assertDatabaseCount('official_reports', 0);
+    }
     public function test_portal_contains_program_and_legacy_session_can_create_report(): void
     {
         $user = $this->user();
@@ -137,7 +120,7 @@ class OfficialReportTest extends TestCase
     public function test_report_can_be_created_edited_and_deleted_by_owner(): void
     {
         $user = $this->user();
-        $this->get(route('official-reports.index'))->assertOk();
+        $this->actingAs($user)->get(route('official-reports.index'))->assertOk();
         $this->actingAs($user)->get(route('official-reports.create'))->assertOk()->assertSee('صمّم تقريرًا');
         $payload = $this->payload();
         $this->postJson(route('official-reports.store'), $payload + ['user_id' => 999])->assertCreated();
