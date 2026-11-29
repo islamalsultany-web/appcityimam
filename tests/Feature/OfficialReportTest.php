@@ -42,6 +42,52 @@ class OfficialReportTest extends TestCase
         $this->postJson(route('official-reports.generate-template'), ['prompt' => 'تقرير'])->assertStatus(503);
     }
 
+    public function test_ai_generates_three_editable_narratives_for_all_report_periods(): void
+    {
+        config(['reporting.ai.key' => 'test-key', 'reporting.ai.model' => 'test-model', 'reporting.ai.endpoint' => 'https://example.test/chat']);
+        $this->actingAs($this->user());
+        $texts = ['summary' => 'تم إنجاز الأعمال المسجلة.', 'challenges' => 'لم تسجل تحديات محددة.', 'plan' => 'مقترح: متابعة الأعمال المتبقية.'];
+        Http::fake(['example.test/*' => Http::response(['choices' => [['message' => ['content' => json_encode($texts)]]]])]);
+        foreach (\App\Support\ReportPeriods::LABELS as $frequency => $label) {
+            $this->postJson(route('official-reports.generate-narrative'), ['frequency' => $frequency, 'evidence' => json_encode(['rows' => [['عمل', 'مكتمل']]])])
+                ->assertOk()->assertJsonPath('narrative.summary', $texts['summary'])->assertJsonPath('narrative.challenges', $texts['challenges'])->assertJsonPath('narrative.plan', $texts['plan']);
+        }
+        $this->assertDatabaseCount('official_reports', 0);
+        Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'العام المقبل'));
+    }
+
+    public function test_ai_narrative_handles_invalid_output_provider_failure_and_missing_configuration(): void
+    {
+        $this->actingAs($this->user());
+        $input = ['frequency' => 'monthly', 'evidence' => '{"work":"completed"}'];
+        config(['reporting.ai.key' => null]);
+        $this->postJson(route('official-reports.generate-narrative'), $input)->assertStatus(503);
+        config(['reporting.ai.key' => 'test-key', 'reporting.ai.model' => 'test-model', 'reporting.ai.endpoint' => 'https://example.test/chat']);
+        Http::fake(['example.test/*' => Http::response(['choices' => [['message' => ['content' => '{"summary":"only"}']]]])]);
+        $this->postJson(route('official-reports.generate-narrative'), $input)->assertStatus(502);
+        Http::fake(['example.test/*' => Http::response([], 500)]);
+        $this->postJson(route('official-reports.generate-narrative'), $input)->assertStatus(502);
+        $this->postJson(route('official-reports.generate-narrative'), array_replace($input, ['frequency' => 'unknown']))->assertUnprocessable();
+    }
+
+    public function test_semiannual_and_annual_reports_can_be_saved_filtered_and_rendered(): void
+    {
+        $this->actingAs($this->user());
+        foreach (['semiannual', 'annual'] as $frequency) {
+            $payload = array_replace($this->payload(), ['frequency' => $frequency]);
+            $payload['content']['sections'][0]['body'] = 'ملخص عدّله المستخدم بعد التوليد';
+            $this->postJson(route('official-reports.store'), $payload)->assertCreated();
+            $report = OfficialReport::where('frequency', $frequency)->firstOrFail();
+            $this->get(route('official-reports.index', ['frequency' => $frequency]))->assertOk()->assertViewHas('reports', fn ($reports) => $reports->total() === 1);
+            $this->get(route('official-reports.edit', $report))->assertOk()->assertSee('report-narrative.js');
+            $this->assertSame($payload['content']['sections'][0]['body'], $report->content['sections'][0]['body']);
+        }
+        $templates = json_decode(file_get_contents(public_path('report-templates/catalog.json')), true)['templates'];
+        foreach (['semiannual', 'annual'] as $frequency) {
+            $this->assertNotEmpty(array_filter($templates, fn ($item) => ($item['template']['frequency'] ?? null) === $frequency));
+        }
+    }
+
     private function payload(): array
     {
         return ['title' => 'التقرير الأسبوعي', 'division' => 'الاتصالات', 'frequency' => 'weekly',

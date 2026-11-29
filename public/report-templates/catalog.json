@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-11-29",
   "templates": [
     {
       "id": "1",
@@ -41,7 +41,8 @@
             "enabled": true,
             "columns": []
           }
-        ]
+        ],
+        "frequency": "daily"
       }
     },
     {
@@ -80,7 +81,8 @@
             "enabled": true,
             "columns": []
           }
-        ]
+        ],
+        "frequency": "weekly"
       }
     },
     {
@@ -119,7 +121,8 @@
             "enabled": true,
             "columns": []
           }
-        ]
+        ],
+        "frequency": "monthly"
       }
     },
     {
@@ -237,6 +240,104 @@
             "columns": []
           }
         ]
+      }
+    },
+    {
+      "id": "semiannual",
+      "name": "تقرير نصف سنوي",
+      "description": "ملخص الأداء والنتائج والتحديات وخطة الفترة المقبلة",
+      "template": {
+        "accent": "#176354",
+        "version": 1,
+        "sections": [
+          {
+            "title": "ملخص الأداء",
+            "columns": [],
+            "enabled": true
+          },
+          {
+            "title": "نتائج النصف السنوي",
+            "columns": [
+              "المؤشر",
+              "المستهدف",
+              "المتحقق",
+              "الملاحظات"
+            ],
+            "enabled": true
+          },
+          {
+            "title": "الأعمال المنجزة",
+            "columns": [
+              "العمل",
+              "الفترة",
+              "النتيجة"
+            ],
+            "enabled": true
+          },
+          {
+            "title": "التحديات",
+            "columns": [],
+            "enabled": true
+          },
+          {
+            "title": "خطة النصف السنوي المقبل",
+            "columns": [],
+            "enabled": true
+          }
+        ],
+        "frequency": "semiannual",
+        "chart": "bar",
+        "font": "cairo",
+        "theme": "heritage"
+      }
+    },
+    {
+      "id": "annual",
+      "name": "تقرير سنوي",
+      "description": "ملخص الأداء والنتائج والتحديات وخطة الفترة المقبلة",
+      "template": {
+        "accent": "#176354",
+        "version": 1,
+        "sections": [
+          {
+            "title": "ملخص الأداء",
+            "columns": [],
+            "enabled": true
+          },
+          {
+            "title": "نتائج العام",
+            "columns": [
+              "المؤشر",
+              "المستهدف",
+              "المتحقق",
+              "الملاحظات"
+            ],
+            "enabled": true
+          },
+          {
+            "title": "الأعمال المنجزة",
+            "columns": [
+              "العمل",
+              "الفترة",
+              "النتيجة"
+            ],
+            "enabled": true
+          },
+          {
+            "title": "التحديات",
+            "columns": [],
+            "enabled": true
+          },
+          {
+            "title": "خطة العام المقبل",
+            "columns": [],
+            "enabled": true
+          }
+        ],
+        "frequency": "annual",
+        "chart": "bar",
+        "font": "cairo",
+        "theme": "heritage"
       }
     }
   ]

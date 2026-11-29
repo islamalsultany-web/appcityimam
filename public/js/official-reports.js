@@ -16,7 +16,9 @@
                 section('رابعًا ـ المعوقات والإجراءات المتخذة'), section('خامسًا ـ خطة الفترة المقبلة'), section('سادسًا ـ المطلوب من الإدارة'),
             ]},
     };
-    const names = {daily: 'اليومي', weekly: 'الأسبوعي', monthly: 'الشهري'};
+    const names = {daily: 'اليومي', weekly: 'الأسبوعي', monthly: 'الشهري', semiannual: 'نصف السنوي', annual: 'السنوي'};
+    let narrativeTimer, narrativeBusy = false, lastNarrativeAttempt = null;
+    const generatedNarratives = new Map();
     state.content.charts ??= [];
     let chart, dirty = false, aiTarget = null, aiBusy = false, aiSummaryPending = false;
     let importedCharts = [], previewPage = 0, renderTimer, printPreview = false, printPrepared = false;
@@ -24,7 +26,7 @@
     const status = (message, error = false) => { $('builder-status').textContent = message; $('builder-status').classList.toggle('error', error); };
     const node = (tag, text, className) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el; };
     const button = (text, action, parent) => { const el = node('button', text); el.type = 'button'; el.addEventListener('click', action); parent.append(el); return el; };
-    const changed = () => { dirty = true; $('report-save-state').textContent = 'تعديلات غير محفوظة'; clearTimeout(renderTimer); renderTimer = setTimeout(() => { preview(); updateQuality(); }, 180); };
+    const changed = () => { dirty = true; $('report-save-state').textContent = 'تعديلات غير محفوظة'; clearTimeout(renderTimer); renderTimer = setTimeout(() => { preview(); updateQuality(); }, 180); scheduleNarrative(); };
     const input = (parent, label, value, update, type = 'text') => {
         const wrapper = node('label', label), el = node(type === 'textarea' ? 'textarea' : 'input');
         if (type !== 'textarea') el.type = type; else el.rows = 3;
@@ -52,6 +54,10 @@
             (contentFields.includes(key) ? state.content : state)[key] = event.target.value;
             if (key === 'division') { state.unit = ''; $('field-unit').value = ''; syncUnitOptions(); }
             if (key === 'frequency' && state.title === oldTitle) { state.title = `التقرير ${names[state.frequency]} لأعمال الشعبة / الوحدة`; $('field-title').value = state.title; }
+            if (key === 'frequency') {
+                state.content.sections.filter(s => ReportNarrative.kind(s.title) === 'plan').forEach(s => s.title = ReportNarrative.titles(state.frequency).plan);
+                renderSections();
+            }
             changed();
         });
     });
@@ -218,6 +224,7 @@
     $('exit-print-preview').addEventListener('click', () => setPrintPreview(false));
     $('confirm-preview-print').addEventListener('click', () => $('print-report').click());
     function validateTemplate(t) {
+        if (t?.frequency && !names[t.frequency]) throw new Error('دورية القالب غير صالحة.');
         if (!t || t.version !== 1 || !['heritage', 'modern', 'minimal'].includes(t.theme) || !/^#[0-9a-f]{6}$/i.test(t.accent) || !['cairo', 'serif', 'sans'].includes(t.font) || !['bar', 'doughnut', 'none'].includes(t.chart) || !Array.isArray(t.sections) || !t.sections.length) throw new Error('ملف القالب غير صالح.');
         t.sections.forEach(s => { if (!s || typeof s.title !== 'string' || !s.title.trim() || s.title.length > 255 || typeof s.enabled !== 'boolean' || !Array.isArray(s.columns) || s.columns.some(v => typeof v !== 'string' || !v.trim() || v.length > 100)) throw new Error('بنية فقرات القالب غير صالحة.'); });
         return t;
@@ -236,6 +243,11 @@
             state.content.sections.forEach((s, i) => s.enabled = template.sections[i].enabled);
         }
         ['theme', 'accent', 'font', 'chart'].forEach(k => state.content[k] = template[k]);
+        if ($('template-mode').value === 'full' && template.frequency && names[template.frequency]) {
+            const defaultTitle = state.title === `التقرير ${names[state.frequency]} لأعمال الشعبة / الوحدة`;
+            state.frequency = template.frequency;
+            if (defaultTitle) state.title = `التقرير ${names[state.frequency]} لأعمال الشعبة / الوحدة`;
+        }
         aiTarget = null; $('ai-result').hidden = true;
         syncFields(); renderSections(); changed(); status('تم تطبيق القالب. احفظ التقرير للاحتفاظ به.');
     }
@@ -280,18 +292,20 @@
     });
     loadTemplates();
     $('export-template').addEventListener('click', () => {
-        const c = state.content, template = {version: 1, theme: c.theme, accent: c.accent, font: c.font, chart: c.chart, sections: c.sections.map(s => ({title: s.title, enabled: s.enabled, columns: s.columns}))};
+        const c = state.content, template = {version: 1, frequency: state.frequency, theme: c.theme, accent: c.accent, font: c.font, chart: c.chart, sections: c.sections.map(s => ({title: s.title, enabled: s.enabled, columns: s.columns}))};
         const url = URL.createObjectURL(new Blob([JSON.stringify(template, null, 2)], {type: 'application/json'})), link = node('a'); link.href = url; link.download = 'official-report-template.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     $('import-template').addEventListener('change', async event => {
         try {
             const file = event.target.files[0]; if (!file) return; if (file.size > 100000) throw new Error('حجم القالب يجب ألا يتجاوز 100 كيلوبايت.');
             const t = JSON.parse(await file.text());
+            validateTemplate(t);
             if (t.version !== 1 || !['heritage', 'modern', 'minimal'].includes(t.theme) || !/^#[0-9a-f]{6}$/i.test(t.accent) || !['cairo', 'serif', 'sans'].includes(t.font) || !['bar', 'doughnut', 'none'].includes(t.chart) || !Array.isArray(t.sections) || !t.sections.length) throw new Error('ملف القالب غير صالح.');
             t.sections.forEach(s => { if (typeof s.title !== 'string' || !s.title.trim() || s.title.length > 255 || typeof s.enabled !== 'boolean' || !Array.isArray(s.columns) || s.columns.some(v => typeof v !== 'string' || !v.trim() || v.length > 100)) throw new Error('بنية فقرات القالب غير صالحة.'); });
             if (!confirm('تطبيق التصميم فقط؟ اضغط موافق للاحتفاظ بالفقرات والبيانات الحالية.')) {
                 if (!confirm('هل تريد استبدال الفقرات والجداول بالقالب؟ ستُحذف نصوص الفقرات وصفوفها الحالية.')) return;
                 state.content.sections = t.sections.map(s => ({title: s.title, enabled: s.enabled, columns: [...s.columns], body: '', rows: []}));
+                if (t.frequency) { state.frequency = t.frequency; }
             }
             ['theme', 'accent', 'font', 'chart'].forEach(k => state.content[k] = t[k]); syncFields(); renderSections(); changed(); status('تم تطبيق القالب. احفظ التقرير للاحتفاظ به.');
         } catch (error) { status(error instanceof SyntaxError ? 'تعذر قراءة JSON. اختر قالبًا صالحًا.' : error.message, true); } finally { event.target.value = ''; }
@@ -385,6 +399,42 @@
         status('تم تطبيق تقرير Excel. راجع الجداول والرسوم والتحليل ثم احفظ التقرير.');
         showStep('details');
     });
+    function scheduleNarrative() {
+        clearTimeout(narrativeTimer);
+        if (!config.aiEnabled || config.readOnly || !$('auto-narrative').checked) return;
+        narrativeTimer = setTimeout(() => generateNarrative(false), 6000);
+    }
+    async function generateNarrative(force) {
+        if (narrativeBusy || config.readOnly || !config.aiEnabled) return;
+        const evidence = ReportNarrative.evidence(state, generatedNarratives);
+        const message = $('narrative-status');
+        if (!evidence) { if (force) message.textContent = 'أدخل بيانات الأعمال أو طبّق ملفات Excel أولًا.'; return; }
+        if (!force && evidence === lastNarrativeAttempt) return;
+        const titles = ReportNarrative.titles(state.frequency);
+        const targets = Object.fromEntries(Object.keys(titles).map(key => [key, state.content.sections.find(s => ReportNarrative.kind(s.title) === key)]));
+        const writable = s => !s || !(s.body || '').trim() || generatedNarratives.get(s) === s.body;
+        if (!force && Object.values(targets).every(s => !writable(s))) return;
+        if (force && Object.values(targets).some(s => s && (s.body || '').trim()) && !confirm('سيتم تحديث الملخص والتحديات والخطة. هل تريد استبدال نصوص هذه الفقرات بالتحليل الجديد؟')) return;
+        const before = Object.fromEntries(Object.entries(targets).map(([key, s]) => [key, s?.body || '']));
+        narrativeBusy = true; lastNarrativeAttempt = evidence; $('generate-narrative').disabled = true;
+        message.textContent = 'جارٍ تحليل البيانات وتوليد ملخص الأداء والتحديات والخطة…';
+        try {
+            const result = await request(config.narrativeUrl, 'POST', {frequency: state.frequency, evidence});
+            if (!force && !$('auto-narrative').checked) { message.textContent = 'تم إيقاف التوليد التلقائي؛ بقيت النصوص دون تغيير.'; return; }
+            if (ReportNarrative.evidence(state, generatedNarratives) !== evidence) {
+                message.textContent = 'تغيّرت البيانات أثناء التحليل؛ ستُحلّل البيانات الأحدث دون استبدال نصوصك.';
+                lastNarrativeAttempt = null; scheduleNarrative(); return;
+            }
+            const applied = ReportNarrative.apply(state, result.narrative, generatedNarratives, targets, before, force);
+            renderSections(); changed();
+            // Generated text is excluded from subsequent source data to avoid self-triggered requests.
+            lastNarrativeAttempt = ReportNarrative.evidence(state, generatedNarratives);
+            message.textContent = applied ? 'تم تحديث الفقرات. يمكنك تعديل نصوصها، وقد حُفظت التعديلات اليدوية الموجودة. راجعها ثم احفظ التقرير.' : 'بقيت نصوصك اليدوية دون تغيير.';
+        } catch (error) { message.textContent = error.message; }
+        finally { narrativeBusy = false; $('generate-narrative').disabled = !config.aiEnabled; }
+    }
+    $('generate-narrative').addEventListener('click', () => generateNarrative(true));
+    $('auto-narrative').addEventListener('change', scheduleNarrative);
     const steps = ['source', 'details', 'writing', 'charts', 'design', 'review'];
     let activeStep = 0, workflowReady = false;
     steps.forEach(step => {
@@ -456,6 +506,7 @@
     syncFields(); renderSections(); renderMetrics(); renderImportedCharts(); preview(); updateQuality();
     showStep(config.report || new URLSearchParams(location.search).get('start') === 'details' ? 'details' : 'source');
     workflowReady = true;
+    scheduleNarrative();
     if (config.readOnly) { setPrintPreview(true); $('exit-print-preview').hidden = true; }
     if (config.report && new URLSearchParams(location.search).get('preview') === '1') setPrintPreview(true);
     if (config.report && new URLSearchParams(location.search).get('print') === '1') {

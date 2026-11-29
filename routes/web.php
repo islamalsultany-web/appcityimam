@@ -71,6 +71,7 @@ Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials', 'permis
     Route::post('/official-reports/import-excel', [\App\Http\Controllers\OfficialReportController::class, 'importExcel'])->middleware('throttle:5,1')->name('official-reports.import-excel');
     Route::post('/official-reports/generate-template', [\App\Http\Controllers\OfficialReportController::class, 'generateTemplate'])->middleware('throttle:5,1')->name('official-reports.generate-template');
     Route::post('/official-reports/assist', [\App\Http\Controllers\OfficialReportController::class, 'assist'])->middleware('throttle:10,1')->name('official-reports.assist');
+    Route::post('/official-reports/generate-narrative', [\App\Http\Controllers\OfficialReportController::class, 'generateNarrative'])->middleware('throttle:10,1')->name('official-reports.generate-narrative');
     Route::resource('official-reports', \App\Http\Controllers\OfficialReportController::class)->except('show');
 });
 
