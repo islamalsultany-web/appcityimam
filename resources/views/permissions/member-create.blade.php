@@ -11,6 +11,7 @@
     <form method="POST" action="{{ route('logout') }}" class="no-margin">
         @csrf
         <button type="submit" class="btn warn">تسجيل الخروج</button>
+        @include('permissions.report-scopes')
     </form>
 @endsection
 
@@ -113,5 +114,6 @@
                 <button class="btn primary" type="submit">حفظ الصلاحيات</button>
             </div>
         </div>
+        @include('permissions.report-scopes')
     </form>
 @endsection

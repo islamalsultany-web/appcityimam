@@ -29,7 +29,9 @@
         <div class="flex flex-wrap justify-between items-center gap-3"><a class="text-navy-700 font-bold" href="{{ route('official-reports.edit', $report) }}">فتح وتحرير ←</a>
         <a class="report-preview-link" href="{{ route('official-reports.edit', ['official_report' => $report, 'preview' => 1]) }}" target="_blank" rel="noopener" aria-label="معاينة التقرير قبل الطباعة: {{ $report->title }}">معاينة قبل الطباعة</a>
         <a class="report-print-link" href="{{ route('official-reports.edit', ['official_report' => $report, 'print' => 1]) }}" target="_blank" rel="noopener" aria-label="طباعة التقرير: {{ $report->title }}">طباعة / PDF</a>
-        <form method="post" action="{{ route('official-reports.destroy', $report) }}" data-confirm-delete>@csrf @method('DELETE')<button class="text-red-600 text-sm">حذف</button></form></div>
+        @if(\App\Support\AdminRoleGuard::isAdmin(\App\Support\AppAuth::user(request())) || $report->user_id === \App\Support\AppAuth::id(request()))
+        <form method="post" action="{{ route('official-reports.destroy', $report) }}" data-confirm-delete>@csrf @method('DELETE')<button class="text-red-600 text-sm">حذف</button></form>
+        @endif</div>
     </article>
 @empty
     <div class="col-span-full text-center bg-white border border-dashed rounded-2xl py-16"><h2 class="font-bold text-xl mb-3">{{ request()->filled('q') || request()->filled('frequency') ? 'لا توجد تقارير تطابق البحث' : 'ابدأ تقريرك الأول' }}</h2><p class="text-slate-500">{{ request()->filled('q') || request()->filled('frequency') ? 'جرّب كلمة أخرى أو امسح عوامل البحث.' : 'اختر استيراد Excel أو الإنشاء اليدوي من البطاقات أعلاه.' }}</p></div>

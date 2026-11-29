@@ -39,11 +39,11 @@ class AppUserController extends Controller
         }
 
         if (! empty($filters['division'])) {
-            $query->where('division', 'like', '%' . $this->escapeLike(trim((string) $filters['division'])) . '%');
+            $query->where('division', trim((string) $filters['division']));
         }
 
         if (! empty($filters['unit'])) {
-            $query->where('unit', 'like', '%' . $this->escapeLike(trim((string) $filters['unit'])) . '%');
+            $query->where('unit', trim((string) $filters['unit']));
         }
 
         if (! empty($filters['role'])) {

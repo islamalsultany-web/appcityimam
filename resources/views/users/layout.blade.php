@@ -566,6 +566,11 @@
                     @if ($showPermissionsLink)
                         <a class="sidebar-link {{ request()->routeIs('permissions.members.*') ? 'active' : '' }}" href="{{ route('permissions.members.index') }}">الصلاحيات</a>
                     @endif
+                    @foreach(['divisions' => 'الشعب', 'units' => 'الوحدات'] as $organizationKind => $organizationLabel)
+                        @if(\App\Support\AppAuth::can(request(), "report-organization.$organizationKind.view"))
+                            <a class="sidebar-link {{ request()->routeIs("report-organization.$organizationKind.*") ? 'active' : '' }}" href="{{ route("report-organization.$organizationKind.index") }}">{{ $organizationLabel }}</a>
+                        @endif
+                    @endforeach
                     @if ($showAuditLogsLink)
                         <a class="sidebar-link {{ request()->routeIs('security.audit-logs') ? 'active' : '' }}" href="{{ route('security.audit-logs') }}">سجل التدقيق</a>
                     @endif

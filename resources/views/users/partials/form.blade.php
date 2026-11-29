@@ -53,15 +53,7 @@
         <input id="badge_number" name="badge_number" value="{{ old('badge_number', $user?->badge_number) }}">
     </div>
 
-    <div class="field">
-        <label for="division">الشعبة</label>
-        <input id="division" name="division" value="{{ old('division', $user?->division) }}">
-    </div>
-
-    <div class="field">
-        <label for="unit">الوحدة</label>
-        <input id="unit" name="unit" value="{{ old('unit', $user?->unit) }}">
-    </div>
+    @include('users.partials.organization-fields', ['selectedDivision' => old('division', $user?->division), 'selectedUnit' => old('unit', $user?->unit)])
 </div>
 
 <script nonce="{{ $cspNonce }}">

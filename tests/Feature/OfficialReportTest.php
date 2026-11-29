@@ -14,7 +14,9 @@ class OfficialReportTest extends TestCase
 
     private function user(string $email = 'head@example.com', string $role = 'asker'): AppUser
     {
-        return AppUser::factory()->create(['username' => $email, 'password' => bcrypt('SecurePass#2026'), 'role' => $role, 'must_change_credentials' => false]);
+        $user = AppUser::factory()->create(['username' => $email, 'password' => bcrypt('SecurePass#2026'), 'role' => $role, 'must_change_credentials' => false]);
+        $user->givePermissionTo('official-reports.access');
+        return $user;
     }
 
     public function test_ai_can_generate_a_compatible_template_without_saving_a_report(): void
@@ -50,6 +52,30 @@ class OfficialReportTest extends TestCase
                 'sections' => [['title' => 'الأعمال المنجزة', 'body' => 'تمت معالجة 12 عطلًا.', 'enabled' => true,
                     'columns' => ['العمل', 'العدد'], 'rows' => [['صيانة', '12']]]],
             ]];
+    }
+
+    public function test_program_permission_and_multiple_division_and_unit_scopes_are_enforced(): void
+    {
+        $owner = $this->user('scope-owner@example.com');
+        $viewer = $this->user('scope-viewer@example.com');
+        $viewer->revokePermissionTo('official-reports.access');
+        $this->actingAs($viewer)->get(route('official-reports.index'))->assertForbidden();
+        $viewer->givePermissionTo('official-reports.access');
+        $viewer->report_scopes = ['divisions' => ['D1', 'D2'], 'units' => [json_encode(['D3', 'U1']), json_encode(['D4', 'U2'])]];
+        $viewer->save();
+        foreach ([['D1', 'any', true], ['D2', null, true], ['D3', 'U1', true], ['D4', 'U2', true], ['D5', 'U1', false], ['D3', 'U2', false]] as [$division, $unit, $allowed]) {
+            $report = new OfficialReport(array_replace($this->payload(), ['division' => $division, 'unit' => $unit]));
+            $report->user_id = $owner->id;
+            $report->save();
+            $response = $this->get(route('official-reports.edit', $report));
+            $allowed ? $response->assertOk() : $response->assertForbidden();
+            $this->putJson(route('official-reports.update', $report), $this->payload())->assertForbidden();
+            $this->delete(route('official-reports.destroy', $report))->assertForbidden();
+        }
+        $this->get(route('official-reports.index'))->assertViewHas('counts', fn ($counts) => $counts['total'] === 4);
+        $viewer->report_scopes = [];
+        $viewer->save();
+        $this->get(route('official-reports.index'))->assertViewHas('counts', fn ($counts) => $counts['total'] === 0);
     }
 
     public function test_stale_user_session_is_redirected_to_login(): void

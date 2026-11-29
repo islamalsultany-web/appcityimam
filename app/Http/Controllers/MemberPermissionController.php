@@ -71,6 +71,11 @@ class MemberPermissionController extends Controller
             'permissions' => ['array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
             'legacy_role' => ['nullable', Rule::in(AppUser::ROLE_OPTIONS)],
+            'report_scopes' => ['nullable', 'array:divisions,units'],
+            'report_scopes.divisions' => ['array', 'max:500'],
+            'report_scopes.divisions.*' => ['string', Rule::in(\App\Support\ReportAccess::options()['divisions'])],
+            'report_scopes.units' => ['array', 'max:500'],
+            'report_scopes.units.*' => ['string', Rule::in(array_keys(\App\Support\ReportAccess::options()['units']))],
             'responder_scopes' => ['nullable', 'array'],
             'responder_scopes.*' => ['string', Rule::in(AppUser::RESPONDER_SCOPE_OPTIONS)],
         ]);
@@ -93,6 +98,7 @@ class MemberPermissionController extends Controller
             $data['responder_scopes'] ?? [],
             (string) $user->role
         );
+        $user->report_scopes = $data['report_scopes'] ?? [];
         $user->save();
         AuditLogger::security($request, 'permissions.members.store', [
             'target_user_id' => $user->id,
@@ -113,6 +119,11 @@ class MemberPermissionController extends Controller
             'permissions' => ['array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
             'legacy_role' => ['nullable', Rule::in(AppUser::ROLE_OPTIONS)],
+            'report_scopes' => ['nullable', 'array:divisions,units'],
+            'report_scopes.divisions' => ['array', 'max:500'],
+            'report_scopes.divisions.*' => ['string', Rule::in(\App\Support\ReportAccess::options()['divisions'])],
+            'report_scopes.units' => ['array', 'max:500'],
+            'report_scopes.units.*' => ['string', Rule::in(array_keys(\App\Support\ReportAccess::options()['units']))],
             'responder_scopes' => ['nullable', 'array'],
             'responder_scopes.*' => ['string', Rule::in(AppUser::RESPONDER_SCOPE_OPTIONS)],
         ]);
@@ -134,6 +145,7 @@ class MemberPermissionController extends Controller
             $data['responder_scopes'] ?? [],
             (string) $user->role
         );
+        $user->report_scopes = $data['report_scopes'] ?? [];
         $user->save();
         AuditLogger::security($request, 'permissions.members.update', [
             'target_user_id' => $user->id,

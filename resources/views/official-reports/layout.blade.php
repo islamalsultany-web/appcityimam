@@ -16,6 +16,7 @@
         <div class="program-label">برنامج التقارير الرسمية</div>
         <nav aria-label="التنقل"><a href="{{ route('official-reports.index') }}">▤ التقارير</a><a href="{{ route('official-reports.create') }}">＋ إنشاء تقرير</a><a href="{{ route('home') }}">← بوابة البرامج</a></nav>
         <div class="program-user">
+            @include('report-organization.navigation')
             @if($reportUser = \App\Support\AppAuth::user(request()))
                 {{ $reportUser->username }}<small>{{ \App\Support\AdminRoleGuard::isAdmin($reportUser) ? 'مدير النظام' : 'حساب المنتسب' }}</small>
                 <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">تسجيل الخروج</button></form>

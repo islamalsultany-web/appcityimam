@@ -8,7 +8,7 @@ class OfficialReport extends Model
 {
     protected $hidden = ['guest_key'];
 
-    protected $fillable = ['title', 'division', 'frequency', 'starts_on', 'ends_on', 'content'];
+    protected $fillable = ['title', 'division', 'unit', 'frequency', 'starts_on', 'ends_on', 'content'];
 
     protected function casts(): array
     {

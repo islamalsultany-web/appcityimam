@@ -46,6 +46,7 @@ class SpreadsheetReportTest extends TestCase
     private function login(): AppUser
     {
         $user = AppUser::factory()->create(['role' => 'asker', 'must_change_credentials' => false]);
+        $user->givePermissionTo('official-reports.access');
         $this->actingAs($user);
 
         return $user;
@@ -125,10 +126,10 @@ class SpreadsheetReportTest extends TestCase
         $this->assertDatabaseCount('official_reports', 0);
     }
 
-    public function test_import_allows_guests_and_checks_signed_in_user_credentials(): void
+    public function test_import_requires_login_and_checks_signed_in_user_credentials(): void
     {
         $file = $this->excel([[['الحالة'], ['مفتوحة']]]);
-        $this->analyze([$file])->assertOk();
+        $this->analyze([$file])->assertRedirect(route('login.form'));
         $user = $this->login();
         $user->update(['must_change_credentials' => true]);
         $this->analyze([$file])->assertRedirect(route('user.credentials.setup'));
@@ -171,6 +172,7 @@ class SpreadsheetReportTest extends TestCase
 
     public function test_header_row_after_thirty_and_long_cells_are_preserved(): void
     {
+        $this->login();
         $rows = array_fill(0, 30, []);
         $rows[] = ['المهمة'];
         $rows[] = [str_repeat('م', 1500)];
@@ -179,6 +181,7 @@ class SpreadsheetReportTest extends TestCase
 
     public function test_chunked_upload_accepts_a_file_larger_than_four_megabytes(): void
     {
+        $this->login();
         $file = $this->excel([[['المهمة'], ['ملف كبير']]]);
         $zip = new \ZipArchive;
         $zip->open($file->getRealPath());
@@ -204,6 +207,7 @@ class SpreadsheetReportTest extends TestCase
 
     public function test_chunk_upload_checks_session_ownership_offsets_and_completion(): void
     {
+        $this->login();
         $upload = $this->postJson(route('official-reports.uploads.start'), ['name' => 'book.xlsx', 'size' => 4])->assertCreated()->json();
         $owner = session('report_excel_upload_owner');
         $url = route('official-reports.uploads.append', $upload['id']);

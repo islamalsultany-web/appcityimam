@@ -4,10 +4,10 @@
     const $ = id => document.getElementById(id);
     const section = (title, columns = []) => ({title, body: '', enabled: true, columns, rows: []});
     const state = config.report ? {
-        title: config.report.title, division: config.report.division, frequency: config.report.frequency,
+        title: config.report.title, division: config.report.division, unit: config.report.unit || '', frequency: config.report.frequency,
         starts_on: config.report.starts_on.slice(0, 10), ends_on: config.report.ends_on.slice(0, 10), content: config.report.content,
     } : {
-        title: 'التقرير اليومي لأعمال الشعبة / الوحدة', division: config.division || '', frequency: 'daily', starts_on: config.today, ends_on: config.today,
+        title: 'التقرير اليومي لأعمال الشعبة / الوحدة', division: config.division || '', unit: config.unit || '', frequency: 'daily', starts_on: config.today, ends_on: config.today,
         content: {theme: 'heritage', accent: '#176354', font: 'cairo', chart: 'bar', number: '', prepared_on: config.today,
             author: config.author, manager: '', attachments: '', metrics: [], sections: [
                 section('أولًا ـ موجز التقرير'),
@@ -32,15 +32,25 @@
         el.addEventListener('input', () => { update(el.value); changed(); }); wrapper.append(el); parent.append(wrapper); return el;
     };
     const contentFields = ['number', 'prepared_on', 'author', 'manager', 'attachments', 'accent', 'font', 'chart'];
+    function syncUnitOptions() {
+        const options = $('field-unit');
+        options.replaceChildren(new Option('بدون وحدة / اختر الوحدة', ''));
+        (config.organizationUnits || []).filter(pair => pair[0] === state.division).forEach(pair => {
+            options.add(new Option(pair[1], pair[1]));
+        });
+        options.value = state.unit || '';
+    }
     function syncFields() {
-        ['title', 'division', 'frequency', 'starts_on', 'ends_on'].forEach(key => $('field-' + key).value = state[key]);
+        ['title', 'division', 'unit', 'frequency', 'starts_on', 'ends_on'].forEach(key => $('field-' + key).value = state[key]);
         contentFields.forEach(key => $('field-' + key).value = state.content[key] ?? '');
+        syncUnitOptions();
         document.querySelectorAll('[data-theme]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.theme === state.content.theme)));
     }
-    ['title', 'division', 'frequency', 'starts_on', 'ends_on', ...contentFields].forEach(key => {
+    ['title', 'division', 'unit', 'frequency', 'starts_on', 'ends_on', ...contentFields].forEach(key => {
         $('field-' + key).addEventListener('input', event => {
             const oldTitle = `التقرير ${names[state.frequency]} لأعمال الشعبة / الوحدة`;
             (contentFields.includes(key) ? state.content : state)[key] = event.target.value;
+            if (key === 'division') { state.unit = ''; $('field-unit').value = ''; syncUnitOptions(); }
             if (key === 'frequency' && state.title === oldTitle) { state.title = `التقرير ${names[state.frequency]} لأعمال الشعبة / الوحدة`; $('field-title').value = state.title; }
             changed();
         });
@@ -126,7 +136,7 @@
         const header = node('div', undefined, 'paper-header');
         const logo = node('img', undefined, 'paper-logo'); logo.src = config.logoUrl; logo.alt = 'شعار مدينة الإمام الحسين عليه السلام للزائرين'; logo.width = 150; logo.height = 170;
         const identity = node('div', undefined, 'paper-identity');
-        identity.append(node('p', 'العتبة الحسينية المقدسة'), node('h2', 'مدينة الإمام الحسين (عليه السلام) للزائرين'), node('p', `الشعبة / الوحدة: ${state.division || '……………………'}`));
+        identity.append(node('p', 'العتبة الحسينية المقدسة'), node('h2', 'مدينة الإمام الحسين (عليه السلام) للزائرين'), node('p', `الشعبة / الوحدة: ${[state.division, state.unit].filter(Boolean).join(' / ') || '……………………'}`));
         const meta = node('div', undefined, 'paper-meta');
         const preparedOn = node('bdi', c.prepared_on || '……………………');
         const date = node('p', 'التاريخ: '); date.append(preparedOn);
@@ -194,6 +204,7 @@
     $('preview-page-prev').addEventListener('click', () => { previewPage--; preview(); });
     $('preview-page-next').addEventListener('click', () => { previewPage++; preview(); });
     function setPrintPreview(active) {
+        if (config.readOnly) active = true;
         clearTimeout(renderTimer); printPreview = active;
         $('report-builder').classList.toggle('print-preview', active);
         $('print-preview-toolbar').hidden = !active;
@@ -445,6 +456,7 @@
     syncFields(); renderSections(); renderMetrics(); renderImportedCharts(); preview(); updateQuality();
     showStep(config.report || new URLSearchParams(location.search).get('start') === 'details' ? 'details' : 'source');
     workflowReady = true;
+    if (config.readOnly) { setPrintPreview(true); $('exit-print-preview').hidden = true; }
     if (config.report && new URLSearchParams(location.search).get('preview') === '1') setPrintPreview(true);
     if (config.report && new URLSearchParams(location.search).get('print') === '1') {
         const url = new URL(location.href); url.searchParams.delete('print');

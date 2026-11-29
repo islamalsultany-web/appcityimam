@@ -52,8 +52,19 @@ Route::redirect('/users-index.html', '/users');
 Route::redirect('/users-create.html', '/users/create');
 Route::redirect('/users-excel.html', '/users/excel');
 
-// Reports require an authenticated account before opening the program.
 Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
+    $controller = \App\Http\Controllers\ReportOrganizationController::class;
+    foreach (['divisions' => 'Division', 'units' => 'Unit'] as $kind => $singular) {
+        $parameter = strtolower($singular);
+        Route::get("/report-organization/$kind", [$controller, $kind])->middleware("permission:report-organization.$kind.view")->name("report-organization.$kind.index");
+        Route::post("/report-organization/$kind", [$controller, "store$singular"])->middleware("permission:report-organization.$kind.create")->name("report-organization.$kind.store");
+        Route::put("/report-organization/$kind/{{$parameter}}", [$controller, "update$singular"])->middleware("permission:report-organization.$kind.update")->name("report-organization.$kind.update");
+        Route::delete("/report-organization/$kind/{{$parameter}}", [$controller, "destroy$singular"])->middleware("permission:report-organization.$kind.delete")->name("report-organization.$kind.destroy");
+    }
+});
+
+// Reports require an authenticated account before opening the program.
+Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials', 'permission:official-reports.access'])->group(function (): void {
     Route::post('/official-reports/uploads', [\App\Http\Controllers\OfficialReportController::class, 'startExcelUpload'])->name('official-reports.uploads.start');
     Route::post('/official-reports/uploads/{upload}', [\App\Http\Controllers\OfficialReportController::class, 'appendExcelUpload'])->name('official-reports.uploads.append');
     Route::delete('/official-reports/uploads/{upload}', [\App\Http\Controllers\OfficialReportController::class, 'deleteExcelUpload'])->name('official-reports.uploads.delete');

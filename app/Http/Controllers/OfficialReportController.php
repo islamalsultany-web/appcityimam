@@ -93,10 +93,7 @@ class OfficialReportController extends Controller
             return redirect()->route('login.form');
         }
         $filters = $request->validate(['q' => 'nullable|string|max:100', 'frequency' => 'nullable|in:daily,weekly,monthly']);
-        $query = OfficialReport::query()
-            ->when(! AdminRoleGuard::isAdmin(AppAuth::user($request)), function ($query) use ($request) {
-                $query->where('user_id', AppAuth::id($request));
-            });
+        $query = \App\Support\ReportAccess::visible(OfficialReport::query(), AppAuth::user($request));
         $counts = ['total' => (clone $query)->count(), 'monthly' => (clone $query)->where('frequency', 'monthly')->count(),
             'recent' => (clone $query)->where('updated_at', '>=', now()->subDays(7))->count()];
         $reports = $query->when(filled($filters['q'] ?? null), function ($query) use ($filters) {
@@ -129,7 +126,8 @@ class OfficialReportController extends Controller
 
     public function edit(Request $request, OfficialReport $officialReport)
     {
-        $this->checkAccess($request, $officialReport);
+        abort_unless(\App\Support\ReportAccess::visible(OfficialReport::query(), AppAuth::user($request))
+            ->whereKey($officialReport->id)->exists(), 403);
 
         return view('official-reports.editor', ['report' => $officialReport, 'aiEnabled' => $this->aiEnabled()]);
     }

@@ -53,6 +53,7 @@ class AppUser extends Authenticatable
     ];
 
     protected $casts = [
+        'report_scopes' => 'array',
         'must_change_credentials' => 'boolean',
         'responder_scopes' => 'array',
         'two_factor_secret' => 'encrypted',

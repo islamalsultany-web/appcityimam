@@ -30,15 +30,7 @@
             <input id="badge_number" name="badge_number" value="{{ request('badge_number') }}" placeholder="ابحث برقم الباج">
         </div>
 
-        <div class="field">
-            <label for="division">الشعبة</label>
-            <input id="division" name="division" value="{{ request('division') }}" placeholder="ابحث بالشعبة">
-        </div>
-
-        <div class="field">
-            <label for="unit">الوحدة</label>
-            <input id="unit" name="unit" value="{{ request('unit') }}" placeholder="ابحث بالوحدة">
-        </div>
+        @include('users.partials.organization-fields', ['selectedDivision' => request('division'), 'selectedUnit' => request('unit'), 'organizationFilter' => true])
 
         <div class="field">
             <label for="role">الدور</label>

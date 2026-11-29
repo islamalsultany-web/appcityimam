@@ -33,6 +33,7 @@ class SaveOfficialReportRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'division' => 'required|string|max:255',
+            'unit' => ['nullable', 'string', 'max:255', \App\Support\OrganizationSelection::unitRule($this->input('division'))],
             'frequency' => ['required', Rule::in(['daily', 'weekly', 'monthly'])],
             'starts_on' => 'required|date_format:Y-m-d',
             'ends_on' => 'required|date_format:Y-m-d|after_or_equal:starts_on',

@@ -2,6 +2,23 @@
 
 return [
     'modules' => [
+        'report_organization' => [
+            'display_name' => 'إدارة الشعب والوحدات',
+            'permissions' => [
+                'report-organization.divisions.view' => 'عرض صفحة الشعب',
+                'report-organization.divisions.create' => 'إضافة شعبة',
+                'report-organization.divisions.update' => 'تعديل شعبة',
+                'report-organization.divisions.delete' => 'حذف شعبة',
+                'report-organization.units.view' => 'عرض صفحة الوحدات',
+                'report-organization.units.create' => 'إضافة وحدة',
+                'report-organization.units.update' => 'تعديل وحدة',
+                'report-organization.units.delete' => 'حذف وحدة',
+            ],
+        ],
+        'official_reports' => [
+            'display_name' => 'برنامج التقارير الرسمية',
+            'permissions' => ['official-reports.access' => 'الوصول إلى برنامج التقارير الرسمية'],
+        ],
         'auth_and_home' => [
             'display_name' => 'الدخول والواجهة الرئيسية',
             'permissions' => [

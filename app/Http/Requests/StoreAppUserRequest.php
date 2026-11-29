@@ -30,7 +30,7 @@ class StoreAppUserRequest extends FormRequest
             'employee_number' => ['nullable', 'string', 'max:40'],
             'badge_number' => ['nullable', 'string', 'max:40'],
             'division' => ['nullable', 'string', 'max:80'],
-            'unit' => ['nullable', 'string', 'max:80'],
+            'unit' => ['nullable', 'string', 'max:80', \App\Support\OrganizationSelection::unitRule($this->input('division'))],
             'role' => ['required', Rule::in(AdminRoleGuard::assignableRoleNames(AppAuth::user($this)))],
             'responder_scopes' => ['nullable', 'array'],
             'responder_scopes.*' => ['string', Rule::in(AppUser::RESPONDER_SCOPE_OPTIONS)],
