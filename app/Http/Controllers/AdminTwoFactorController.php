@@ -18,6 +18,9 @@ class AdminTwoFactorController extends Controller
 {
     public function showSetup(Request $request): View|RedirectResponse
     {
+        if (! AdminTwoFactor::isEnabled()) {
+            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+        }
         $user = $this->adminUser($request);
 
         if (AdminTwoFactor::isConfigured($user)) {
@@ -41,6 +44,9 @@ class AdminTwoFactorController extends Controller
 
     public function confirmSetup(Request $request): RedirectResponse
     {
+        if (! AdminTwoFactor::isEnabled()) {
+            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+        }
         $user = $this->adminUser($request);
 
         $data = $request->validate([
@@ -78,6 +84,9 @@ class AdminTwoFactorController extends Controller
 
     public function showVerify(Request $request): View|RedirectResponse
     {
+        if (! AdminTwoFactor::isEnabled()) {
+            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+        }
         $user = $this->adminUser($request);
 
         if (! AdminTwoFactor::isConfigured($user)) {
@@ -93,6 +102,9 @@ class AdminTwoFactorController extends Controller
 
     public function submitVerify(Request $request): RedirectResponse
     {
+        if (! AdminTwoFactor::isEnabled()) {
+            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+        }
         $user = $this->adminUser($request);
 
         $data = $request->validate([

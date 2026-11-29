@@ -9,7 +9,7 @@ class AdminTwoFactor
 {
     public static function isEnabled(): bool
     {
-        return (bool) config('security.admin_two_factor.enabled', true);
+        return (bool) config('security.admin_two_factor.enabled', false);
     }
 
     public static function appliesTo(AppUser $user): bool

@@ -21,6 +21,23 @@ class AdminTwoFactorTest extends TestCase
         config(['security.admin_two_factor.enabled' => true]);
     }
 
+    public function test_disabled_two_factor_skips_codes_and_redirects_old_pages(): void
+    {
+        config(['security.admin_two_factor.enabled' => false]);
+        $admin = AppUser::factory()->create([
+            'role' => 'admin', 'username' => 'admin-no-code',
+            'password' => Hash::make('AdminPass1'), 'must_change_credentials' => false,
+        ]);
+        $home = route(\App\Support\AppHomeRoute::forRole($admin->role));
+        $this->post(route('login.submit'), [
+            'username' => $admin->username, 'password' => 'AdminPass1',
+        ])->assertRedirect($home);
+        $this->get(route('user.two-factor.verify'))->assertRedirect($home);
+        $this->get(route('user.two-factor.setup'))->assertRedirect($home);
+        $this->post(route('user.two-factor.verify.submit'), [])->assertRedirect($home);
+        $this->get(route('official-reports.index'))->assertOk();
+    }
+
     public function test_admin_without_two_factor_is_redirected_to_setup_after_login(): void
     {
         $this->seed(PermissionSystemSeeder::class);
