@@ -2,8 +2,7 @@
 @section('title', 'منشئ التقارير الرسمية')
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/official-reports.css') }}">
-<link rel="stylesheet" href="{{ asset('css/report-workflow.css') }}">
-<link rel="stylesheet" href="{{ asset('css/report-presentation.css') }}?v={{ filemtime(public_path('css/report-presentation.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/report-workflow.css') }}?v=20261130-2">
 @endpush
 @section('content')
 <div id="report-builder">
