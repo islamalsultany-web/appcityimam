@@ -3,6 +3,7 @@
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/official-reports.css') }}">
 <link rel="stylesheet" href="{{ asset('css/report-workflow.css') }}">
+<link rel="stylesheet" href="{{ asset('css/report-presentation.css') }}?v={{ filemtime(public_path('css/report-presentation.css')) }}">
 @endpush
 @section('content')
 <div id="report-builder">
@@ -45,6 +46,12 @@
 </section>
 <section class="control-card" data-workflow="design"><h2> التصميم والهوية</h2><div class="theme-options"><button type="button" data-theme="heritage">رسمي تراثي</button><button type="button" data-theme="modern">عصري</button><button type="button" data-theme="minimal">بسيط</button></div>
 <div class="field-grid"><label>لون الهوية<input type="color" id="field-accent"></label><label>الخط<select id="field-font"><option value="cairo">القاهرة</option><option value="serif">تقليدي</option><option value="sans">بسيط</option></select></label></div>
+<div class="report-palettes" role="group" aria-label="ألوان التقرير الجاهزة">
+<button type="button" data-report-accent="#176354">أخضر رسمي</button>
+<button type="button" data-report-accent="#245b83">أزرق هادئ</button>
+<button type="button" data-report-accent="#73518c">بنفسجي أنيق</button>
+<button type="button" data-report-accent="#97662c">ذهبي تراثي</button>
+</div><p class="hint">تتناسق خلفيات الحاويات والجداول والمؤشرات تلقائيًا مع لون الهوية. اختر «بسيط» لتنسيق أخف، أو «عصري» لبطاقات أوضح.</p>
 <div class="flex gap-2 mt-3"><button type="button" id="export-template">تصدير القالب</button><label class="import-label">استيراد قالب<input type="file" id="import-template" accept=".json,application/json" hidden></label></div><p class="hint">القالب ينقل التصميم وعناوين الفقرات، دون بيانات التقرير. يقبل ملفات JSON فقط؛ لا ينفذ أكوادًا من مواقع خارجية.</p></section>
 <section class="control-card" data-workflow="charts"><h2> مؤشرات ومخططات</h2><p class="hint">أدخل أرقامًا فعلية. اجمع في المخطط مؤشرات من الوحدة نفسها لتكون المقارنة صحيحة.</p><label>عرض المخطط<select id="field-chart"><option value="bar">أعمدة أفقية</option><option value="doughnut">دائري نسبي</option><option value="none">المؤشرات فقط</option></select></label><div id="metrics-editor"></div><button type="button" id="add-metric">+ إضافة مؤشر</button></section>
 <section class="control-card" data-workflow="writing"><h2> فقرات التقرير</h2><p class="hint">عدّل العنوان والنص والجداول، وأخفِ الفقرات غير المطلوبة أو غيّر ترتيبها.</p><div id="sections-editor"></div><button type="button" id="add-section">+ إضافة فقرة</button></section>

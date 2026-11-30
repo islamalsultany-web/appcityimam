@@ -63,6 +63,10 @@
         });
     });
     document.querySelectorAll('[data-theme]').forEach(el => el.addEventListener('click', () => { state.content.theme = el.dataset.theme; syncFields(); changed(); }));
+    document.querySelectorAll('[data-report-accent]').forEach(el => el.addEventListener('click', () => {
+        $('field-accent').value = el.dataset.reportAccent;
+        $('field-accent').dispatchEvent(new Event('input', {bubbles: true}));
+    }));
     function renderSections() {
         const container = $('sections-editor');
         const firstRender = !container.children.length;
@@ -140,6 +144,11 @@
         if (chart) { chart.destroy(); chart = null; }
         importedCharts.forEach(item => item.destroy()); importedCharts = [];
         paper.replaceChildren(); paper.className = `report-paper theme-${c.theme} font-${c.font}`; paper.style.setProperty('--accent', c.accent);
+        // Choose readable table text even when a custom identity color is very light.
+        const rgb = c.accent.match(/[a-f\d]{2}/gi).map(value => parseInt(value, 16) / 255);
+        const luminance = rgb.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+            .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+        paper.style.setProperty('--accent-contrast', luminance > .179 ? '#111111' : '#ffffff');
         const header = node('div', undefined, 'paper-header');
         const logo = node('img', undefined, 'paper-logo'); logo.src = config.logoUrl; logo.alt = 'شعار مدينة الإمام الحسين عليه السلام للزائرين'; logo.width = 150; logo.height = 170;
         const identity = node('div', undefined, 'paper-identity');
@@ -175,7 +184,10 @@
             table.append(body); block.append(table);
         });
         (forPrint ? enabled : enabled.slice(previewPage * 6, previewPage * 6 + 6)).forEach(s => {
-            const block = node('section', undefined, 'paper-section'); block.append(node('h3', s.title)); if (s.body) block.append(node('p', s.body));
+            const block = node('section', undefined, 'paper-section');
+            const narrativeKind = ReportNarrative.kind(s.title);
+            if (narrativeKind) block.classList.add('paper-' + narrativeKind);
+            block.append(node('h3', s.title)); if (s.body) block.append(node('p', s.body));
             if (s.columns.length) {
                 const table = node('table'), head = node('thead'), tr = node('tr'); tr.append(node('th', 'ت')); s.columns.forEach(col => tr.append(node('th', col))); head.append(tr); table.append(head);
                 const body = node('tbody'); (forPrint ? s.rows : s.rows.slice(0, 100)).forEach((row, index) => { const line = node('tr'); line.append(node('td', String(index + 1))); s.columns.forEach((_, i) => line.append(node('td', row[i] || '—'))); body.append(line); }); table.append(body); block.append(table);
