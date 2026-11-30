@@ -11,7 +11,8 @@
         </select></label>
         <label>رقم صف عناوين الأعمدة<input id="excel-header-row" type="number" min="1" value="1"></label>
     </div>
-    <label class="excel-ai-option"><input id="excel-use-ai" type="checkbox" {{ $aiEnabled ? 'checked' : 'disabled' }}> تلخيص مضمون السجلات بالذكاء الاصطناعي</label>
+    <label class="excel-ai-option"><input id="excel-use-ai" type="checkbox" {{ $aiEnabled ? 'checked' : 'disabled' }}> تحليل محتوى الخلايا وصياغة فقرات التقرير بالذكاء الاصطناعي</label>
+    <p class="hint">تُصاغ فقرات ملخص الأداء والتحليل والتحديات والمتابعة المقترحة حول الأعمال والمواضيع والحالات والنتائج داخل الخلايا، دون ذكر عدد الملفات أو الخلايا. تبقى الأرقام المتعلقة بالأعمال نفسها متاحة للتحليل.</p>
     <p class="hint">{{ $aiEnabled ? 'تُستخرج الأعمال والحالات والنتائج من السجلات، وتُرسل النتائج المحسوبة وأمثلة من القيم النصية إلى مزود الذكاء الاصطناعي لصياغة ملخص قابل للتعديل. راجع الملخص قبل اعتماده.' : 'يُلخّص البرنامج قيم الأعمال والحالات المسجلة محليًا. تتطلب الصياغة بالذكاء الاصطناعي تفعيل إعدادات REPORT_AI على الخادم.' }}</p>
     <label>توجيهات التحليل الاختيارية<textarea id="excel-instruction" rows="2" maxlength="1000" placeholder="مثال: ركّز على توزيع حالات المهام ونقاط المتابعة"></textarea></label>
     <button type="button" id="analyze-excel" class="primary">قراءة الملفات وإنشاء التقرير</button>

@@ -132,8 +132,27 @@ class SpreadsheetReportTest extends TestCase
         Http::fake(['ai.example.test/*' => Http::response(['choices' => [['message' => ['content' => 'أُصلحت الشبكة، وتحديث النظام قيد التنفيذ.']]]])]);
         $this->analyze([$this->excel($rows)], ['use_ai' => '1'])->assertOk()->assertJsonPath('sections.0.body', 'أُصلحت الشبكة، وتحديث النظام قيد التنفيذ.');
         Http::assertSent(function ($request) {
-            $analysis = json_decode(explode("\n", $request['messages'][1]['content'], 2)[1] ?? $request['messages'][1]['content'], true);
+            $analysis = json_decode(explode("\n", $request['messages'][2]['content'], 2)[1] ?? $request['messages'][2]['content'], true);
             return isset($analysis['record_examples'][0]['cells']) && str_contains($analysis['record_findings'], 'إصلاح الشبكة');
+        });
+    }
+
+    public function test_ai_import_creates_four_subject_based_paragraphs_and_keeps_source_tables(): void
+    {
+        $this->login();
+        config(['reporting.ai.key' => 'key', 'reporting.ai.model' => 'model', 'reporting.ai.endpoint' => 'https://ai.example.test/chat']);
+        $narrative = ['summary' => 'أُنجز إصلاح الشبكة.', 'analysis' => 'تحديث النظام قيد التنفيذ ويحتاج إلى متابعة.',
+            'challenges' => 'لا تتضمن السجلات معوقات محددة.', 'plan' => 'يُقترح متابعة تحديث النظام والتحقق من اكتماله.'];
+        Http::fake(['ai.example.test/*' => Http::response(['choices' => [['message' => ['content' => json_encode($narrative, JSON_UNESCAPED_UNICODE)]]]])]);
+        $rows = [[['المهمة', 'الحالة'], ['إصلاح الشبكة', 'منجزة'], ['تحديث النظام', 'قيد التنفيذ']]];
+        $data = $this->analyze([$this->excel($rows)], ['use_ai' => '1'])->assertOk()->assertJsonPath('ai_used', true)->json();
+        $this->assertSame(array_values($narrative), array_column(array_slice($data['sections'], 0, 4), 'body'));
+        $this->assertSame($rows[0][1], $data['sections'][4]['rows'][0]);
+        Http::assertSent(function ($request) {
+            $this->assertStringContainsString('الخلايا في أي فقرة', $request['messages'][1]['content']);
+            $this->assertStringContainsString('إصلاح الشبكة', $request['messages'][2]['content']);
+            $this->assertStringContainsString('قيد التنفيذ', $request['messages'][2]['content']);
+            return true;
         });
     }
 
