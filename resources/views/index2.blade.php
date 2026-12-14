@@ -764,7 +764,7 @@ body {
             </div>
         </a>
 
-        <a class="app-card" data-id="mony" data-title="الخدمات المالية" href="{{ $portalLinks['finance'] }}" target="_blank" rel="noopener noreferrer" draggable="true">
+        <a class="app-card" data-id="mony" data-title="الخدمات المالية" href="{{ $portalLinks['finance'] }}" draggable="true">
             <h3>الخدمات المالية</h3>
             <div class="icon gold" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -776,7 +776,7 @@ body {
             </div>
         </a>
 
-        <a class="app-card" data-id="asset" data-title="ادارة الموجودات الثابتة" href="{{ $portalLinks['assets'] }}" target="_blank" rel="noopener noreferrer" draggable="true">
+        <a class="app-card" data-id="asset" data-title="ادارة الموجودات الثابتة" href="{{ $portalLinks['assets'] }}" draggable="true">
             <h3>ادارة الموجودات الثابتة</h3>
             <div class="icon cyan" aria-hidden="true">
                 <svg viewBox="0 0 24 24">

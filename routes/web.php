@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InquiryAttachmentController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\MemberPermissionController;
+use App\Http\Controllers\ExternalFollowupController;
 use App\Http\Controllers\HrFollowupController;
 use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,8 @@ Route::post('/logout-home', [AuthController::class, 'logoutHome'])->name('logout
 Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
     Route::get('/', [PortalController::class, 'index'])->name('home');
     Route::get('/hr/followup', [HrFollowupController::class, 'index'])->name('hr.followup');
+    Route::get('/finance/followup', [ExternalFollowupController::class, 'finance'])->name('finance.followup');
+    Route::get('/assets/followup', [ExternalFollowupController::class, 'assets'])->name('assets.followup');
     Route::get('/index2', [PortalController::class, 'index'])->name('index2');
     Route::get('/logout-home', [PortalController::class, 'index'])->name('logout.home.legacy');
 });

@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\AppAuth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\View\View;
+use Throwable;
+
+class ExternalFollowupController extends Controller
+{
+    public function finance(Request $request): View
+    {
+        return $this->show(
+            $request,
+            'الخدمات المالية',
+            'بيانات المتابعة تُجلب من نظام الإدارة المالية.',
+            (string) config('portal.finance_api_url'),
+            (string) config('portal.finance_api_token'),
+            'لا يمكن جلب بيانات الخدمات المالية.'
+        );
+    }
+
+    public function assets(Request $request): View
+    {
+        return $this->show(
+            $request,
+            'إدارة الموجودات الثابتة',
+            'بيانات المتابعة تُجلب من نظام الموجودات الثابتة.',
+            (string) config('portal.assets_api_url'),
+            (string) config('portal.assets_api_token'),
+            'لا يمكن جلب بيانات الموجودات الثابتة.'
+        );
+    }
+
+    private function show(Request $request, string $title, string $subtitle, string $baseUrl, string $token, string $missingNumber): View
+    {
+        $user = AppAuth::user($request);
+        $canSearch = $user && ($user->role === 'admin' || $user->hasRole('admin'));
+        $ownNumber = trim((string) ($user->employee_number ?? ''));
+        $queryText = $canSearch ? trim((string) $request->query('q', $ownNumber)) : $ownNumber;
+        $startDate = $this->dateQuery($request, 'start_date');
+        $endDate = $this->dateQuery($request, 'end_date');
+        $report = null;
+        $error = null;
+
+        if ($queryText === '') {
+            $error = $canSearch
+                ? 'أدخل الرقم الوظيفي أو رقم الباج أو الاسم لعرض بيانات المتابعة.'
+                : 'لا يوجد رقم وظيفي مرتبط بهذا الحساب، لذلك '.$missingNumber;
+        } elseif ($startDate !== null && $endDate !== null && $startDate > $endDate) {
+            $error = 'تاريخ النهاية يجب أن يكون أكبر من أو يساوي تاريخ البداية.';
+        } else {
+            try {
+                $response = Http::withToken($token)
+                    ->timeout(20)
+                    ->acceptJson()
+                    ->get(rtrim($baseUrl, '/').'/api/portal/employee-followup', array_filter([
+                        'q' => $queryText,
+                        'start_date' => $startDate,
+                        'end_date' => $endDate,
+                    ]));
+
+                if ($response->status() === 404) {
+                    $error = (string) ($response->json('message') ?: 'لم يتم العثور على منتسب مطابق.');
+                } elseif ($response->failed()) {
+                    $error = 'تعذر جلب البيانات.';
+                } else {
+                    $report = $response->json();
+                }
+            } catch (Throwable) {
+                $error = 'تعذر الاتصال بالنظام.';
+            }
+        }
+
+        return view('external.followup', [
+            'title' => $title,
+            'subtitle' => $subtitle,
+            'canSearch' => $canSearch,
+            'queryText' => $queryText,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'report' => is_array($report) ? $report : null,
+            'error' => $error,
+        ]);
+    }
+
+    private function dateQuery(Request $request, string $key): ?string
+    {
+        $value = trim((string) $request->query($key, ''));
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? $value : null;
+    }
+}

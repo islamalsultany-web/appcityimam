@@ -59,4 +59,46 @@ class HrFollowupTest extends TestCase
                 && $request->hasHeader('Authorization');
         });
     }
+
+    public function test_finance_and_assets_cards_load_followup_from_their_apis(): void
+    {
+        config([
+            'portal.finance_api_url' => 'http://finance.test',
+            'portal.assets_api_url' => 'http://assets.test',
+        ]);
+        $user = AppUser::factory()->create([
+            'role' => 'asker',
+            'employee_number' => '33823',
+            'must_change_credentials' => false,
+        ]);
+        Http::fake([
+            'http://finance.test/*' => Http::response([
+                'employee' => ['full_name' => 'سامي محمد', 'employee_number' => '33823'],
+                'sections' => [
+                    ['key' => 'salaries', 'label' => 'رواتب المنتسبين', 'count' => 1, 'columns' => ['الشهر', 'صافي الاستحقاق'], 'rows' => [['كانون', '500000']]],
+                ],
+            ]),
+            'http://assets.test/*' => Http::response([
+                'employee' => ['full_name' => 'سامي محمد', 'employee_number' => '33823'],
+                'sections' => [
+                    ['key' => 'assets', 'label' => 'المواد على الذمة', 'count' => 1, 'columns' => ['اسم المادة'], 'rows' => [['حاسبة']]],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs($user)->get(route('home'))
+            ->assertOk()
+            ->assertSee(route('finance.followup'), false)
+            ->assertSee(route('assets.followup'), false);
+
+        $this->actingAs($user)->get(route('finance.followup'))
+            ->assertOk()
+            ->assertSee('رواتب المنتسبين')
+            ->assertSee('500000');
+
+        $this->actingAs($user)->get(route('assets.followup'))
+            ->assertOk()
+            ->assertSee('المواد على الذمة')
+            ->assertSee('حاسبة');
+    }
 }
