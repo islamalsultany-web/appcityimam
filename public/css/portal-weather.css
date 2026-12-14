@@ -1,0 +1,19 @@
+@media screen {
+    .app-ui.portal-page .weather { text-align: start; }
+    .weather .weather-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; font-weight: 800; }
+    .weather .weather-icon { font-size: 1.7rem; line-height: 1.4; }
+    .app-ui.portal-page .weather > strong { display: block; direction: ltr; text-align: right; font-size: 2.5rem; line-height: 1.5; color: var(--ink); }
+    .weather #weatherCondition { font-weight: 700; font-size: .85rem; margin-bottom: 8px; }
+    .weather #tempRange { color: var(--soft); font-size: .8rem; }
+    .weather .weather-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0; margin: 12px 0 0; border-top: 1px solid var(--stroke); font-size: .72rem; }
+    .weather .weather-facts dt { color: var(--soft); }
+    .weather .weather-facts dd { margin: 0; color: var(--ink); font-weight: 700; }
+    .weather #weatherState { display: block; line-height: 1.8; font-size: .7rem; margin-block: 10px; }
+    .weather .weather-forecast { margin-top: 14px; border-top: 1px solid var(--stroke); padding-top: 10px; }
+    .weather .weather-forecast summary { cursor: pointer; color: var(--primary); font-size: .8rem; font-weight: 800; padding-block: 4px; }
+    .weather .weather-forecast ol { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+    .weather .weather-day { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid var(--stroke); font-size: .7rem; }
+    .weather .weather-day .weather-day-range { direction: ltr; text-align: end; font-weight: 800; }
+    .weather .weather-day small { grid-column: 1 / -1; color: var(--soft); }
+    .weather .weather-source { display: inline-block; font-size: .7rem; color: var(--primary); text-underline-offset: 3px; }
+}

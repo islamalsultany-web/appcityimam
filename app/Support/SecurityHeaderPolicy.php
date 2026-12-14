@@ -20,7 +20,7 @@ class SecurityHeaderPolicy
             $styleSrc,
             "font-src 'self'",
             "img-src 'self'",
-            "connect-src 'self' https://api.open-meteo.com",
+            "connect-src 'self'",
             "frame-src 'none'",
             "frame-ancestors 'self'",
             "base-uri 'self'",

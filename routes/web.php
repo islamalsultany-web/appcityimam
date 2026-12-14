@@ -18,6 +18,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/logout-home', [AuthController::class, 'logoutHome'])->name('logout.home');
 Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
     Route::get('/', [PortalController::class, 'index'])->name('home');
+    Route::get('/portal/weather', \App\Http\Controllers\WeatherController::class)->middleware('throttle:30,1')->name('portal.weather');
     Route::get('/hr/followup', [HrFollowupController::class, 'index'])->name('hr.followup');
     Route::get('/finance/followup', [ExternalFollowupController::class, 'finance'])->name('finance.followup');
     Route::get('/assets/followup', [ExternalFollowupController::class, 'assets'])->name('assets.followup');

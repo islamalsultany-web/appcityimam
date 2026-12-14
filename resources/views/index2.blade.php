@@ -688,6 +688,7 @@ body {
 </style>
 <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
 @include('partials.theme-head')
+<link rel="stylesheet" href="{{ asset('css/portal-weather.css') }}?v=20261214-1">
 </head>
 <body class="app-ui portal-page">
 <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
@@ -745,11 +746,22 @@ body {
             <div id="date">-</div>
         </div>
 
-        <div class="side-card weather">
-            <div>كربلاء</div>
-            <strong id="tempNow">--C</strong>
-            <div id="tempRange">--C - --C</div>
-            <small id="weatherState">جاري تحديث الطقس...</small>
+        <div class="side-card weather" data-weather-url="{{ route('portal.weather', [], false) }}" aria-busy="true">
+            <div class="weather-heading"><span id="weatherCity">{{ config('weather.city') }}</span><span class="weather-icon" id="weatherIcon" aria-hidden="true">🌡️</span></div>
+            <strong id="tempNow">—°م</strong>
+            <div id="weatherCondition">طقس اليوم</div>
+            <div id="tempRange">العظمى — · الصغرى —</div>
+            <dl class="weather-facts" id="weatherFacts" hidden>
+                <div><dt>المحسوسة</dt><dd id="weatherFeelsLike">—</dd></div>
+                <div><dt>الرطوبة</dt><dd id="weatherHumidity">—</dd></div>
+                <div><dt>سرعة الرياح</dt><dd id="weatherWind">—</dd></div>
+            </dl>
+            <small id="weatherState" role="status">جاري تحديث الطقس...</small>
+            <details class="weather-forecast" id="weatherForecastDetails" hidden>
+                <summary>توقعات 15 يومًا</summary>
+                <ol id="weatherForecast" aria-label="التوقعات اليومية: العظمى والصغرى واحتمال المطر"></ol>
+            </details>
+            <a class="weather-source" href="https://transsion-h5.weahunter.com/15DaysWeather?{{ http_build_query(['lan' => 'ar', 'location' => config('weather.longitude').','.config('weather.latitude'), 'par' => 'transsion', 'level' => 3]) }}" target="_blank" rel="noopener noreferrer">المصدر: Weahunter</a>
         </div>
     </aside>
 
@@ -865,28 +877,6 @@ function renderCalendar() {
             day.classList.add('today');
         }
         grid.appendChild(day);
-    }
-}
-
-async function updateWeather() {
-    var tempNow = document.getElementById('tempNow');
-    var tempRange = document.getElementById('tempRange');
-    var weatherState = document.getElementById('weatherState');
-    try {
-        var url = 'https://api.open-meteo.com/v1/forecast?latitude=32.6149&longitude=44.0249&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FBaghdad';
-        var response = await fetch(url);
-        if (!response.ok) {
-            throw new Error('Weather request failed');
-        }
-        var data = await response.json();
-        var nowTemp = Math.round(data.current.temperature_2m);
-        var max = Math.round(data.daily.temperature_2m_max[0]);
-        var min = Math.round(data.daily.temperature_2m_min[0]);
-        tempNow.textContent = nowTemp + 'C';
-        tempRange.textContent = min + 'C - ' + max + 'C';
-        weatherState.textContent = 'تم تحديث البيانات';
-    } catch (error) {
-        weatherState.textContent = 'تعذر تحديث الطقس';
     }
 }
 
@@ -1106,17 +1096,16 @@ function setupSidebarToggle() {
 
 updateClock();
 renderCalendar();
-updateWeather();
 setupSearch();
 setupCardToasts();
 setupCardOrdering();
 setupSidebarToggle();
 setInterval(updateClock, 1000);
-setInterval(updateWeather, 300000);
 
 document.querySelectorAll('img[data-hide-on-error]').forEach(function (img) {
     img.addEventListener('error', function () { img.hidden = true; });
 });
 </script>
+<script src="{{ asset('js/portal-weather.js') }}?v=20261214-1" defer></script>
 </body>
 </html>

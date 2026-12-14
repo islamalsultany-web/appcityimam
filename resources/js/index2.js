@@ -36,27 +36,7 @@ function renderCalendar() {
     }
 }
 
-async function updateWeather() {
-    var tempNow = document.getElementById('tempNow');
-    var tempRange = document.getElementById('tempRange');
-    var weatherState = document.getElementById('weatherState');
-    try {
-        var url = 'https://api.open-meteo.com/v1/forecast?latitude=32.6149&longitude=44.0249&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FBaghdad';
-        var response = await fetch(url);
-        if (!response.ok) {
-            throw new Error('Weather request failed');
-        }
-        var data = await response.json();
-        var nowTemp = Math.round(data.current.temperature_2m);
-        var max = Math.round(data.daily.temperature_2m_max[0]);
-        var min = Math.round(data.daily.temperature_2m_min[0]);
-        tempNow.textContent = nowTemp + 'C';
-        tempRange.textContent = min + 'C - ' + max + 'C';
-        weatherState.textContent = 'تم تحديث البيانات';
-    } catch (error) {
-        weatherState.textContent = 'تعذر تحديث الطقس';
-    }
-}
+// Weather is initialized by public/js/portal-weather.js in the portal layout.
 
 function setupSearch() {
     var input = document.getElementById('appSearch');
@@ -283,11 +263,9 @@ function setupSidebarToggle() {
 
 updateClock();
 renderCalendar();
-updateWeather();
 setupSearch();
 setupThemeToggle();
 setupCardToasts();
 setupCardOrdering();
 setupSidebarToggle();
 setInterval(updateClock, 1000);
-setInterval(updateWeather, 300000);
