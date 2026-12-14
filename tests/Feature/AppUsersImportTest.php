@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exports\AppUsersExport;
 use App\Imports\AppUsersImport;
 use App\Models\AppUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -91,10 +92,11 @@ class AppUsersImportTest extends TestCase
 
         $this->assertNotNull($user);
         $this->assertFalse(Hash::check('50001', (string) $user->password));
-        $this->assertTrue($user->must_change_credentials);
+        $this->assertTrue(Hash::check('Aa5000150001', (string) $user->password));
+        $this->assertFalse($user->must_change_credentials);
         $this->assertCount(1, $import->temporaryPasswords);
         $this->assertSame('50001', $import->temporaryPasswords[0]['employee_number']);
-        $this->assertTrue(Hash::check($import->temporaryPasswords[0]['temporary_password'], (string) $user->password));
+        $this->assertSame('Aa5000150001', $import->temporaryPasswords[0]['temporary_password']);
     }
 
     public function test_fresh_import_with_strong_password_does_not_flag_must_change(): void
@@ -127,8 +129,10 @@ class AppUsersImportTest extends TestCase
 
         $this->assertNotNull($user);
         $this->assertFalse(Hash::check('123', (string) $user->password));
-        $this->assertTrue($user->must_change_credentials);
+        $this->assertTrue(Hash::check('Aa5000350003', (string) $user->password));
+        $this->assertFalse($user->must_change_credentials);
         $this->assertCount(1, $import->temporaryPasswords);
+        $this->assertSame('Aa5000350003', $import->temporaryPasswords[0]['temporary_password']);
     }
 
     public function test_import_rejects_admin_role_from_spreadsheet(): void
@@ -168,6 +172,29 @@ class AppUsersImportTest extends TestCase
 
         $this->assertSame('كرار خليل عبد الامير', $user?->username);
         $this->assertTrue(Hash::check('CustomPass9', (string) $user?->password));
+    }
+
+    public function test_export_adds_password_column_from_employee_number(): void
+    {
+        $user = AppUser::factory()->create([
+            'username' => 'يوسف',
+            'employee_number' => '1001',
+            'role' => 'asker',
+        ]);
+
+        $export = new AppUsersExport();
+
+        $this->assertSame([
+            'username',
+            'employee_number',
+            'password',
+            'badge_number',
+            'division',
+            'unit',
+            'role',
+            'created_at',
+        ], $export->headings());
+        $this->assertSame('Aa10011001', $export->map($user)[2]);
     }
 
     /** @param list<list<string>> $rows */

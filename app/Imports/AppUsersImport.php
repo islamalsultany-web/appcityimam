@@ -15,13 +15,19 @@ class AppUsersImport implements OnEachRow
     /** @var array<string,string> */
     private array $hashCache = [];
 
+    /** @var array<string, int> */
+    private array $columns = [];
+
+    private bool $hasHeaders = false;
+
     /** @var list<array{employee_number: ?string, username: string, temporary_password: string}> */
     public array $temporaryPasswords = [];
 
     public function onRow(Row $row): void
     {
-        // Skip header row; import relies on column order to support Arabic/English headers.
         if ($row->getIndex() === 1) {
+            $this->captureHeaders($row->toArray());
+
             return;
         }
 
@@ -31,9 +37,9 @@ class AppUsersImport implements OnEachRow
             return;
         }
 
-        $employeeNumber = $this->clean($source[3] ?? null);
+        $employeeNumber = $this->cell($source, 'employee_number', 3);
 
-        $username = $this->clean($source[0] ?? null);
+        $username = $this->cell($source, 'username', 0);
         if ($username === null && $employeeNumber !== null) {
             $username = $employeeNumber;
         }
@@ -41,18 +47,18 @@ class AppUsersImport implements OnEachRow
             $username = 'user_' . now()->format('YmdHis') . '_' . Str::lower(Str::random(4));
         }
 
-        $passwordFromFile = $this->clean($source[1] ?? null);
+        $passwordFromFile = $this->cell($source, 'password', 1);
 
-        $role = Str::lower((string) ($this->clean($source[7] ?? null) ?? 'asker'));
+        $role = Str::lower((string) ($this->cell($source, 'role', 7) ?? 'asker'));
         if (! in_array($role, AppUser::IMPORTABLE_ROLES, true)) {
             $role = 'asker';
         }
 
         $payload = [
             'employee_number' => $employeeNumber,
-            'badge_number' => $this->clean($source[4] ?? null),
-            'division' => $this->clean($source[5] ?? null),
-            'unit' => $this->clean($source[6] ?? null),
+            'badge_number' => $this->cell($source, 'badge_number', 4),
+            'division' => $this->cell($source, 'division', 5),
+            'unit' => $this->cell($source, 'unit', 6),
             'role' => $role,
             'responder_scopes' => in_array($role, ['responder', 'admin'], true) ? ['all'] : [],
         ];
@@ -101,8 +107,13 @@ class AppUsersImport implements OnEachRow
         string $resolvedUsername,
         bool $isNewUser,
     ): void {
+        $standardPassword = EmployeeCredentialSecurity::standardPassword($employeeNumber);
+
         if ($passwordFromFile !== null && $passwordFromFile !== '') {
-            if (! EmployeeCredentialSecurity::isImportPasswordAcceptable($passwordFromFile, $employeeNumber)) {
+            $acceptable = ($standardPassword !== null && $passwordFromFile === $standardPassword)
+                || EmployeeCredentialSecurity::isImportPasswordAcceptable($passwordFromFile, $employeeNumber);
+
+            if (! $acceptable) {
                 $this->assignGeneratedPassword($payload, $employeeNumber, $resolvedUsername, $isNewUser);
 
                 return;
@@ -134,10 +145,11 @@ class AppUsersImport implements OnEachRow
         string $resolvedUsername,
         bool $recordTemporaryPassword,
     ): void {
-        $plainPassword = Str::password(16);
+        $plainPassword = EmployeeCredentialSecurity::standardPassword($employeeNumber) ?? Str::password(16);
 
         $payload['password'] = $this->hashPassword($plainPassword);
-        $payload['must_change_credentials'] = true;
+        $payload['must_change_credentials'] = EmployeeCredentialSecurity::standardPassword($employeeNumber) === null
+            || EmployeeCredentialSecurity::importRequiresCredentialChange($resolvedUsername, $plainPassword, $employeeNumber);
 
         if ($recordTemporaryPassword) {
             $this->temporaryPasswords[] = [
@@ -228,6 +240,54 @@ class AppUsersImport implements OnEachRow
         }
 
         return $query->exists();
+    }
+
+    /**
+     * @param  array<int, mixed>  $source
+     */
+    private function captureHeaders(array $source): void
+    {
+        foreach ($source as $index => $label) {
+            $key = $this->headerKey($label);
+
+            if ($key !== null) {
+                $this->columns[$key] = (int) $index;
+            }
+        }
+
+        $this->hasHeaders = isset($this->columns['username']) || isset($this->columns['employee_number']);
+    }
+
+    private function headerKey(mixed $label): ?string
+    {
+        $text = mb_strtolower(str_replace([' ', '_', 'ـ'], '', trim((string) $label)));
+
+        return match ($text) {
+            'username', 'اسمالمستخدم' => 'username',
+            'password', 'كلمةالمرور' => 'password',
+            'employeenumber', 'الرقمالوظيفي' => 'employee_number',
+            'badgenumber', 'رقمالباج' => 'badge_number',
+            'division', 'الشعبة' => 'division',
+            'unit', 'الوحدة' => 'unit',
+            'role', 'الدور' => 'role',
+            default => null,
+        };
+    }
+
+    /**
+     * @param  array<int, mixed>  $source
+     */
+    private function cell(array $source, string $key, int $fallback): ?string
+    {
+        if ($this->hasHeaders) {
+            if (! isset($this->columns[$key])) {
+                return null;
+            }
+
+            return $this->clean($source[$this->columns[$key]] ?? null);
+        }
+
+        return $this->clean($source[$fallback] ?? null);
     }
 
     private function clean(mixed $value): ?string

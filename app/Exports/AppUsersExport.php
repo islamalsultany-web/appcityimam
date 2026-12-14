@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\AppUser;
+use App\Support\EmployeeCredentialSecurity;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -19,6 +20,7 @@ class AppUsersExport implements FromCollection, WithHeadings, WithMapping
         return [
             'username',
             'employee_number',
+            'password',
             'badge_number',
             'division',
             'unit',
@@ -32,6 +34,7 @@ class AppUsersExport implements FromCollection, WithHeadings, WithMapping
         return [
             $user->username,
             $user->employee_number,
+            EmployeeCredentialSecurity::standardPassword($user->employee_number),
             $user->badge_number,
             $user->division,
             $user->unit,

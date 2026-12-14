@@ -27,6 +27,17 @@ class EmployeeCredentialSecurity
         return self::usesInsecureEmployeeCredentials($user);
     }
 
+    public static function standardPassword(?string $employeeNumber): ?string
+    {
+        $employeeNumber = trim((string) $employeeNumber);
+
+        if ($employeeNumber === '') {
+            return null;
+        }
+
+        return 'Aa'.$employeeNumber.$employeeNumber;
+    }
+
     public static function isImportPasswordAcceptable(string $password, ?string $employeeNumber): bool
     {
         $password = trim($password);

@@ -104,7 +104,7 @@ class AppUserController extends Controller
         $successMessage = 'تم استيراد بيانات المستخدمين بنجاح.';
 
         if ($import->temporaryPasswords !== []) {
-            $successMessage .= ' تم إنشاء كلمات مرور مؤقتة للمستخدمين الجدد بدون كلمة مرور في الملف — سلّمها للمنتسبين مرة واحدة ثم سيتم إجبارهم على تغييرها عند أول دخول.';
+            $successMessage .= ' تم ضبط كلمة المرور للمستخدمين الجدد على النمط Aa ثم الرقم الوظيفي مكرراً، وظهرت في الجدول أدناه.';
         }
 
         return redirect()->route('users.excel')->with('success', $successMessage);
