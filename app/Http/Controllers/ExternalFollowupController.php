@@ -92,7 +92,27 @@ class ExternalFollowupController extends Controller
             'endDate' => $endDate,
             'report' => is_array($report) ? $report : null,
             'error' => $error,
+            'section' => $this->sectionQuery($request, is_array($report) ? $report : null),
+            'filters' => array_filter([
+                'q' => $canSearch && $queryText !== '' ? $queryText : null,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+            ]),
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $report
+     */
+    private function sectionQuery(Request $request, ?array $report): ?string
+    {
+        $section = $request->query('section');
+        $allowed = array_values(array_filter(array_map(
+            static fn ($item) => is_array($item) ? ($item['key'] ?? null) : null,
+            $report['sections'] ?? []
+        )));
+
+        return is_string($section) && in_array($section, $allowed, true) ? $section : null;
     }
 
     private function dateQuery(Request $request, string $key): ?string

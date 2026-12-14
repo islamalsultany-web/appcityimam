@@ -62,6 +62,48 @@ class HrFollowupTest extends TestCase
         });
     }
 
+    public function test_clicking_a_followup_card_shows_only_that_section(): void
+    {
+        $user = AppUser::factory()->create([
+            'role' => 'asker',
+            'employee_number' => '33823',
+            'must_change_credentials' => false,
+        ]);
+
+        Http::fake([
+            '*/api/portal/employee-followup*' => Http::response([
+                'employee' => ['full_name' => 'أحمد علي', 'employee_number' => '33823'],
+                'counts' => ['leave_records' => 1, 'remaining_leave_balance' => 4, 'hourly_leaves' => 0, 'appreciation_letters' => 0, 'annual_increments' => 0, 'penalties' => 1, 'land_plots' => 0],
+                'leaves' => [['from_date' => '2026-01-01', 'to_date' => '2026-01-03', 'status' => 'إجازة اعتيادية', 'days' => 3, 'note' => null]],
+                'hourly_leaves' => [],
+                'appreciation_letters' => [],
+                'annual_increments' => [],
+                'penalties' => [['book_number' => '77', 'book_date' => '2026-02-01', 'penalty_type' => 'إنذار', 'subject' => 'تأخير']],
+                'land_plots' => [],
+                'sections' => [
+                    ['key' => 'salaries', 'label' => 'الرواتب', 'count' => 1, 'columns' => ['المبلغ'], 'rows' => [['500']]],
+                    ['key' => 'advances', 'label' => 'السلف', 'count' => 1, 'columns' => ['المبلغ'], 'rows' => [['900']]],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs($user)->get(route('hr.followup', ['section' => 'penalties']))
+            ->assertOk()
+            ->assertSee('إنذار')
+            ->assertDontSee('إجازة اعتيادية');
+
+        $this->actingAs($user)->get(route('hr.followup', ['section' => 'leaves']))
+            ->assertOk()
+            ->assertSee('إجازة اعتيادية')
+            ->assertDontSee('إنذار');
+
+        config(['portal.finance_api_url' => 'http://finance.test']);
+        $this->actingAs($user)->get(route('finance.followup', ['section' => 'advances']))
+            ->assertOk()
+            ->assertSee('900')
+            ->assertDontSee('500');
+    }
+
     public function test_finance_and_assets_cards_load_followup_from_their_apis(): void
     {
         config([

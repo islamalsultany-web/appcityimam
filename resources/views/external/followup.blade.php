@@ -16,9 +16,11 @@
     label { display: block; font-size: .9rem; margin-bottom: 4px; }
     input { border: 1px solid rgba(15,23,42,.16); border-radius: 10px; padding: 8px 10px; font: inherit; }
     button, .back { background: #0f172a; color: #fff; border: 0; border-radius: 10px; padding: 9px 14px; text-decoration: none; display: inline-block; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat { background: rgba(245,245,245,.96); color: #0f172a; border-radius: 14px; padding: 12px; }
-    .stat strong { display: block; font-size: 1.4rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 8px; }
+    a.stat { display: block; background: rgba(245,245,245,.96); color: #0f172a; border-radius: 14px; padding: 12px; text-decoration: none; border: 2px solid transparent; }
+    a.stat strong { display: block; font-size: 1.4rem; }
+    a.stat:hover, a.stat.active { border-color: #0f766e; }
+    .filter-note { margin: 0 0 16px; color: #b8c1d5; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: right; padding: 8px; border-bottom: 1px solid rgba(15,23,42,.08); vertical-align: top; }
     th { color: #5f6674; font-weight: 700; }
@@ -52,6 +54,9 @@
                 <label for="end_date">إلى تاريخ</label>
                 <input id="end_date" name="end_date" type="date" value="{{ $endDate }}">
             </div>
+            @if ($section)
+                <input type="hidden" name="section" value="{{ $section }}">
+            @endif
             <button type="submit">عرض</button>
         </form>
     </div>
@@ -79,14 +84,19 @@
             </div>
         </div>
         <div class="stats">
-            @foreach ($report['sections'] ?? [] as $section)
-                <div class="stat"><strong>{{ $section['count'] ?? 0 }}</strong>{{ $section['label'] ?? '' }}</div>
+            @foreach ($report['sections'] ?? [] as $item)
+                @php $key = (string) ($item['key'] ?? ''); @endphp
+                <a class="stat {{ $section === $key ? 'active' : '' }}" href="{{ route(request()->route()->getName(), $section === $key ? $filters : array_merge($filters, ['section' => $key])) }}">
+                    <strong>{{ $item['count'] ?? 0 }}</strong>{{ $item['label'] ?? '' }}
+                </a>
             @endforeach
         </div>
-        @foreach ($report['sections'] ?? [] as $section)
+        <p class="filter-note">انقر البطاقة لعرض بياناتها فقط، وانقر البطاقة المحددة مرة أخرى لعرض كل الأقسام.</p>
+        @foreach ($report['sections'] ?? [] as $item)
+            @continue($section !== null && $section !== ($item['key'] ?? null))
             <div class="card">
-                <h2>{{ $section['label'] ?? '' }}</h2>
-                @include('hr.partials.table', ['headers' => $section['columns'] ?? [], 'rows' => $section['rows'] ?? []])
+                <h2>{{ $item['label'] ?? '' }}</h2>
+                @include('hr.partials.table', ['headers' => $item['columns'] ?? [], 'rows' => $item['rows'] ?? []])
             </div>
         @endforeach
     @endif

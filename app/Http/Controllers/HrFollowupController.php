@@ -65,7 +65,21 @@ class HrFollowupController extends Controller
             'endDate' => $endDate,
             'report' => is_array($report) ? $report : null,
             'error' => $error,
+            'section' => $this->sectionQuery($request),
+            'filters' => array_filter([
+                'q' => $canSearch && $queryText !== '' ? $queryText : null,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+            ]),
         ]);
+    }
+
+    private function sectionQuery(Request $request): ?string
+    {
+        $section = $request->query('section');
+        $allowed = ['leaves', 'balance', 'hourly_leaves', 'appreciation_letters', 'annual_increments', 'penalties', 'land_plots'];
+
+        return is_string($section) && in_array($section, $allowed, true) ? $section : null;
     }
 
     private function dateQuery(Request $request, string $key): ?string
