@@ -16,6 +16,8 @@
 @endsection
 
 @section('content')
+    @include('dashboards.partials.insights', ['insightsMode' => 'asker'])
+
     @php($statusLabels = [
         'pending' => 'بانتظار الرد',
         'in_progress' => 'قيد المعالجة',

@@ -27,3 +27,6 @@ Thumbs.db
 /database/*.sqlite
 /database/*.sqlite-journal
 /storage/framework/views/*.php
+
+# نسخ احتياطية لإعادة التصميم
+/redesign-backup/

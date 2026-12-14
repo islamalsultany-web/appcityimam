@@ -1,0 +1,178 @@
+/* صفحة الدخول المقسومة — هوية طيني وبترولي */
+@media screen {
+    body.app-ui.lg-page { margin: 0; min-height: 100vh; background: var(--canvas); }
+    .lg-page .lg-shell { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); min-height: 100vh; }
+
+    /* لوحة الهوية */
+    .lg-page .lg-brand {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 28px;
+        padding: clamp(24px, 4vw, 48px);
+        color: #fff;
+        background:
+            radial-gradient(circle at 85% 8%, rgb(47 125 140 / 35%), transparent 42%),
+            radial-gradient(circle at 10% 95%, rgb(255 255 255 / 7%), transparent 40%),
+            linear-gradient(155deg, #262220 0%, #3a2a21 52%, #8f3f1e 100%);
+    }
+    .lg-page .lg-brand::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: -120px;
+        bottom: -120px;
+        width: 360px;
+        height: 360px;
+        border-radius: 50%;
+        border: 50px solid rgb(255 255 255 / 4%);
+        animation: lg-float 14s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+    @keyframes lg-float { to { transform: translate(40px, -30px) rotate(20deg); } }
+
+    .lg-page .lg-brand-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+    .lg-page .lg-org { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+    .lg-page .lg-logo { width: 64px; height: 44px; background: #fff; border-radius: 10px; padding: 4px 6px; display: grid; place-items: center; flex: none; }
+    .lg-page .lg-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .lg-page .lg-org strong { display: block; font-size: .92rem; line-height: 1.5; }
+    .lg-page .lg-org small { display: block; font-size: .78rem; color: #f1d9cc; }
+    .lg-page .lg-time { font-size: .8rem; color: #f1d9cc; background: rgb(255 255 255 / 8%); border: 1px solid rgb(255 255 255 / 12%); padding: 4px 12px; border-radius: 999px; }
+
+    .lg-page .lg-brand-body { position: relative; z-index: 1; display: grid; gap: 18px; max-width: 560px; }
+    .app-ui.lg-page h1.lg-title { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.25; font-weight: 800; color: #fff; }
+    .lg-page .lg-lead { margin: 0; color: #f1d9cc; font-size: .98rem; line-height: 1.9; }
+
+    .lg-page .lg-flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: lg; }
+    .lg-page .lg-flow li {
+        counter-increment: lg;
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 40px; padding: 6px 14px 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgb(255 255 255 / 18%);
+        background: rgb(255 255 255 / 7%);
+        font-size: .86rem; font-weight: 700; cursor: pointer;
+        transition: background .25s, border-color .25s, transform .25s;
+    }
+    .lg-page .lg-flow li::before {
+        content: counter(lg);
+        width: 24px; height: 24px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: rgb(255 255 255 / 14%); font-size: .75rem;
+    }
+    .lg-page .lg-flow li.on { background: #2f7d8c; border-color: #6fc0cd; transform: translateY(-2px); }
+    .lg-page .lg-flow li.on::before { background: #fff; color: #2f7d8c; }
+    .lg-page .lg-flow li:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .lg-page .lg-flow-desc { margin: 0; min-height: 3.6em; color: #fbe6da; font-size: .9rem; line-height: 1.8; }
+
+    .lg-page .lg-chart {
+        margin: 0;
+        padding: 16px 18px 12px;
+        border-radius: 16px;
+        background: rgb(255 255 255 / 7%);
+        border: 1px solid rgb(255 255 255 / 12%);
+        backdrop-filter: blur(4px);
+    }
+    .lg-page .lg-chart-row { display: flex; align-items: flex-end; gap: 20px; }
+    .lg-page .lg-bars { flex: 1; display: flex; align-items: flex-end; gap: 8px; height: 96px; border-bottom: 1px solid rgb(255 255 255 / 18%); }
+    .lg-page .lg-bars i {
+        flex: 1; border-radius: 6px 6px 0 0;
+        background: rgb(255 255 255 / 55%);
+        transform-origin: bottom;
+        animation: lg-grow 1s ease-out both, lg-breathe 4s ease-in-out 1.2s infinite alternate;
+    }
+    .lg-page .lg-bars i.hot { background: #6fc0cd; }
+    .lg-page .lg-bars .h1 { height: 38%; animation-delay: .05s, 1.2s; }
+    .lg-page .lg-bars .h2 { height: 55%; animation-delay: .12s, 1.5s; }
+    .lg-page .lg-bars .h3 { height: 44%; animation-delay: .19s, 1.8s; }
+    .lg-page .lg-bars .h4 { height: 70%; animation-delay: .26s, 2.1s; }
+    .lg-page .lg-bars .h5 { height: 58%; animation-delay: .33s, 2.4s; }
+    .lg-page .lg-bars .h6 { height: 80%; animation-delay: .4s, 2.7s; }
+    .lg-page .lg-bars .h7 { height: 94%; animation-delay: .47s, 3s; }
+    @keyframes lg-grow { from { transform: scaleY(0); } }
+    @keyframes lg-breathe { to { transform: scaleY(.86); } }
+    .lg-page .lg-ring { width: 96px; height: 96px; flex: none; transform: rotate(0deg); }
+    .lg-page .lg-ring .bg { stroke: rgb(255 255 255 / 14%); }
+    .lg-page .lg-ring .a { stroke: #fff; }
+    .lg-page .lg-ring .b { stroke: #6fc0cd; }
+    .lg-page .lg-chart figcaption { margin-top: 10px; font-size: .74rem; color: #e6cbbd; }
+
+    .lg-page .lg-features { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: .8rem; color: #f1d9cc; }
+    .lg-page .lg-features li { display: inline-flex; align-items: center; gap: 8px; }
+    .lg-page .lg-features li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #6fc0cd; }
+
+    /* جانب النموذج */
+    .lg-page .lg-form-side { display: grid; place-items: center; padding: clamp(24px, 5vw, 56px) 20px; background: var(--surface); }
+    .lg-page .lg-form-side:focus { outline: none; }
+    .lg-page .lg-form-wrap { width: min(400px, 100%); display: grid; gap: 18px; }
+    .lg-page .lg-tools { display: flex; justify-content: flex-end; }
+    .lg-page .lg-tools .theme-toggle { min-height: 36px; font-size: .76rem; }
+    .lg-page .lg-greet { display: inline-block; color: var(--accent); font-weight: 800; font-size: .9rem; }
+    .lg-page .lg-form-head h2 { margin: 4px 0 2px; font-size: 1.7rem; color: var(--ink); }
+    .lg-page .lg-form-head p { margin: 0; color: var(--soft); font-size: .88rem; }
+    .lg-page form { display: grid; gap: 16px; padding: 0; }
+    .lg-page .lg-field { display: grid; gap: 6px; margin: 0; }
+    .lg-page .lg-field label { font-size: .86rem; font-weight: 700; color: var(--ink); }
+    .lg-page .lg-input { position: relative; }
+    .lg-page .lg-input > svg {
+        position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%);
+        width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 1.7; stroke-linecap: round; pointer-events: none;
+    }
+    .lg-page .lg-input input {
+        width: 100%;
+        min-height: 50px;
+        border: 1px solid var(--stroke);
+        border-radius: 12px;
+        background: var(--surface-strong);
+        color: var(--ink);
+        padding: 10px 46px 10px 14px;
+        font: inherit;
+        font-size: 16px;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    .lg-page .lg-input input[type=password], .lg-page #password { padding-inline-end: 84px; }
+    .lg-page .lg-input input:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus-ring); background: var(--surface); }
+    .lg-page .lg-input input:focus + .lg-eye, .lg-page .lg-input:focus-within > svg { stroke: var(--primary); }
+    .lg-page .lg-eye {
+        position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
+        min-height: 36px; padding: 4px 12px; border: 0; border-radius: 8px;
+        background: var(--tint); color: var(--primary); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+    }
+    .lg-page .lg-caps { font-size: .78rem; color: #8a5a10; background: #fdf3dc; border-radius: 8px; padding: 4px 10px; justify-self: start; }
+    .app-ui.lg-page button.lg-submit {
+        min-height: 52px; border: 0; border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer;
+        box-shadow: 0 10px 22px rgb(180 83 42 / 25%);
+        transition: transform .15s, box-shadow .15s;
+    }
+    .app-ui.lg-page button.lg-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 26px rgb(180 83 42 / 32%); }
+    .app-ui.lg-page button.lg-submit.busy { opacity: .75; cursor: progress; }
+    .app-ui.dark.lg-page button.lg-submit { color: #1e130d; }
+    .lg-page .lg-alert { border: 1px solid #efc2bd; background: #fdf0ee; color: #a12a1e; border-radius: 12px; padding: 12px 14px; font-size: .88rem; }
+    .lg-page .lg-hint { margin: 0; color: var(--soft); font-size: .82rem; line-height: 1.9; }
+    .lg-page .lg-back { color: var(--accent); font-size: .84rem; font-weight: 700; text-decoration: none; justify-self: start; }
+    .lg-page .lg-back:hover { text-decoration: underline; }
+}
+
+/* الهاتف: الهوية في الأعلى بشكل مختصر ثم النموذج */
+@media screen and (max-width: 900px) {
+    .lg-page .lg-shell { grid-template-columns: 1fr; min-height: 0; }
+    .lg-page .lg-brand { gap: 16px; padding: max(18px, env(safe-area-inset-top)) 18px 22px; }
+    .lg-page .lg-brand::after { display: none; }
+    .lg-page .lg-chart, .lg-page .lg-features, .lg-page .lg-lead { display: none; }
+    .app-ui.lg-page h1.lg-title { font-size: 1.5rem; }
+    .lg-page .lg-title br { display: none; }
+    .lg-page .lg-flow li { min-height: 34px; font-size: .78rem; padding-inline: 8px 12px; }
+    .lg-page .lg-flow-desc { min-height: 0; font-size: .82rem; }
+    .lg-page .lg-form-side { place-items: start center; padding: 24px 16px max(28px, env(safe-area-inset-bottom)); }
+}
+@media screen and (max-width: 420px) {
+    .lg-page .lg-time { display: none; }
+    .lg-page .lg-org strong { font-size: .84rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lg-page .lg-brand::after, .lg-page .lg-bars i { animation: none; }
+}

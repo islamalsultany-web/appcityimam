@@ -112,7 +112,9 @@ class InquiryController extends Controller
             'closed' => Inquiry::query()->where('asker_user_id', $askerId)->where('status', 'closed')->count(),
         ];
 
-        return view('dashboards.asker', compact('inquiries', 'stats', 'statusFilter', 'search'));
+        $insights = $this->buildInsights(Inquiry::query()->where('asker_user_id', $askerId));
+
+        return view('dashboards.asker', compact('inquiries', 'stats', 'statusFilter', 'search', 'insights'));
     }
 
     public function askerView(Request $request, Inquiry $inquiry): View
@@ -196,7 +198,9 @@ class InquiryController extends Controller
             'deleted' => $this->filterInquiryQueryForResponder(Inquiry::onlyTrashed(), $authUser)->count(),
         ];
 
-        return view('dashboards.responder', compact('inquiries', 'stats', 'statusFilter', 'search'));
+        $insights = $this->buildInsights($this->filterInquiryQueryForResponder(Inquiry::query(), $authUser));
+
+        return view('dashboards.responder', compact('inquiries', 'stats', 'statusFilter', 'search', 'insights'));
     }
 
     public function responderShow(Request $request, Inquiry $inquiry): View
@@ -401,7 +405,9 @@ class InquiryController extends Controller
             'returned' => (clone $baseQuery)->where('review_status', 'returned')->count(),
         ];
 
-        return view('dashboards.reviewer', compact('inquiries', 'stats', 'reviewStatusFilter', 'search'));
+        $insights = $this->buildInsights(clone $baseQuery);
+
+        return view('dashboards.reviewer', compact('inquiries', 'stats', 'reviewStatusFilter', 'search', 'insights'));
     }
 
     public function reviewerShow(Request $request, Inquiry $inquiry): View
@@ -494,6 +500,57 @@ class InquiryController extends Controller
         }
 
         return $authUser;
+    }
+
+    /**
+     * بيانات المخططات في لوحات المستفسر والمجيب والمدقق:
+     * عدد الاستفسارات في آخر 6 أشهر، وتوزيعها حسب النوع.
+     * كل جزء محمي حتى لا تتعطل الصفحة إذا فشل الاستعلام.
+     */
+    private function buildInsights(Builder $baseQuery): array
+    {
+        $monthNames = [
+            1 => 'كانون الثاني', 2 => 'شباط', 3 => 'آذار', 4 => 'نيسان', 5 => 'أيار', 6 => 'حزيران',
+            7 => 'تموز', 8 => 'آب', 9 => 'أيلول', 10 => 'تشرين الأول', 11 => 'تشرين الثاني', 12 => 'كانون الأول',
+        ];
+        $insights = ['monthly' => [], 'types' => []];
+
+        try {
+            $start = now()->startOfMonth()->subMonths(5);
+            $buckets = [];
+            for ($i = 0; $i < 6; $i++) {
+                $month = $start->copy()->addMonths($i);
+                $buckets[$month->format('Y-m')] = ['label' => $monthNames[(int) $month->format('n')], 'count' => 0];
+            }
+
+            (clone $baseQuery)
+                ->where('created_at', '>=', $start)
+                ->pluck('created_at')
+                ->each(function ($createdAt) use (&$buckets): void {
+                    $key = \Illuminate\Support\Carbon::parse($createdAt)->format('Y-m');
+                    if (isset($buckets[$key])) {
+                        $buckets[$key]['count']++;
+                    }
+                });
+
+            $insights['monthly'] = array_values($buckets);
+        } catch (\Throwable $e) {
+            $insights['monthly'] = [];
+        }
+
+        try {
+            $insights['types'] = (clone $baseQuery)
+                ->reorder()
+                ->selectRaw('inquiry_type, COUNT(*) as aggregate')
+                ->groupBy('inquiry_type')
+                ->pluck('aggregate', 'inquiry_type')
+                ->map(fn ($count) => (int) $count)
+                ->all();
+        } catch (\Throwable $e) {
+            $insights['types'] = [];
+        }
+
+        return $insights;
     }
 
     private function filterInquiryQueryForResponder(Builder $query, AppUser $authUser): Builder

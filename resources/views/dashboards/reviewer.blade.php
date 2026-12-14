@@ -12,6 +12,8 @@
 @endsection
 
 @section('content')
+    @include('dashboards.partials.insights', ['insightsMode' => 'reviewer'])
+
     @php($reviewStatusLabels = \App\Models\Inquiry::REVIEW_STATUS_LABELS)
     @php($typeLabels = [
         'financial' => 'مالي',
