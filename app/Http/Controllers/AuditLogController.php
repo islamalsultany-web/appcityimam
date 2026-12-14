@@ -116,6 +116,61 @@ class AuditLogController extends Controller
             'filters' => $validated,
             'actionLabels' => $actionLabels,
             'targetTypeLabels' => $targetTypeLabels,
+            'auditInsights' => $this->buildAuditInsights($actionLabels),
         ]);
+    }
+
+    /**
+     * نشاط آخر 14 يوماً وأكثر الإجراءات تكراراً. محمية حتى لا تتعطل الصفحة.
+     *
+     * @param  array<string, string>  $actionLabels
+     */
+    private function buildAuditInsights(array $actionLabels): array
+    {
+        $insights = ['daily' => [], 'actions' => [], 'today' => 0, 'failed_logins' => 0, 'actors' => 0];
+
+        try {
+            $start = now()->startOfDay()->subDays(13);
+            $days = [];
+            for ($i = 0; $i < 14; $i++) {
+                $day = $start->copy()->addDays($i);
+                $days[$day->format('Y-m-d')] = ['label' => $day->format('d/m'), 'count' => 0];
+            }
+
+            AuditLog::query()
+                ->where('created_at', '>=', $start)
+                ->pluck('created_at')
+                ->each(function ($createdAt) use (&$days): void {
+                    $key = \Illuminate\Support\Carbon::parse($createdAt)->format('Y-m-d');
+                    if (isset($days[$key])) {
+                        $days[$key]['count']++;
+                    }
+                });
+
+            $insights['daily'] = array_values($days);
+            $insights['today'] = (int) (end($insights['daily'])['count'] ?? 0);
+            $insights['failed_logins'] = AuditLog::query()
+                ->where('created_at', '>=', $start)
+                ->whereIn('action', ['auth.login.failed', 'auth.two_factor.failed'])
+                ->count();
+            $insights['actors'] = AuditLog::query()
+                ->where('created_at', '>=', $start)
+                ->whereNotNull('actor_username')
+                ->distinct()
+                ->count('actor_username');
+            $insights['actions'] = AuditLog::query()
+                ->where('created_at', '>=', $start)
+                ->selectRaw('action, COUNT(*) as aggregate')
+                ->groupBy('action')
+                ->orderByDesc('aggregate')
+                ->limit(6)
+                ->pluck('aggregate', 'action')
+                ->mapWithKeys(fn ($count, $action) => [($actionLabels[$action] ?? $action) => (int) $count])
+                ->all();
+        } catch (\Throwable $e) {
+            // تبقى القيم الافتراضية
+        }
+
+        return $insights;
     }
 }

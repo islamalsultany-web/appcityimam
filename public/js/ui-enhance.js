@@ -198,6 +198,59 @@
         cardBody.insertBefore(bar, cardBody.firstChild);
     }
 
+
+    /* ---------- أيقونات الأزرار حسب نصها (الإصدار الثاني) ---------- */
+    var ICONS = {"search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "trash": "<path d=\"M4 7h16\"/><path d=\"M9 7V4h6v3\"/><path d=\"M6 7l1 13h10l1-13\"/><path d=\"M10 11v6M14 11v6\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "print": "<path d=\"M7 8V3h10v5\"/><rect x=\"3\" y=\"8\" width=\"18\" height=\"9\" rx=\"2\"/><path d=\"M7 14h10v7H7z\"/>", "sheet": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M4 9h16M4 15h16M10 3v18\"/>", "back": "<path d=\"M9 6l6 6-6 6\"/>", "next": "<path d=\"M15 6l-6 6 6 6\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8\"/><path d=\"M4 4v4h4\"/>", "reply": "<path d=\"M14 8H6l4-4M6 8l4 4\"/><path d=\"M6 8h9a5 5 0 0 1 5 5v6\"/>", "save": "<path d=\"M5 3h11l3 3v15H5z\"/><path d=\"M8 3v5h7V3\"/><rect x=\"8\" y=\"13\" width=\"8\" height=\"6\"/>", "restore": "<path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 3v5h5\"/><path d=\"M12 8v4l3 2\"/>", "columns": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M15 4v16\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"M16 17l5-5-5-5\"/><path d=\"M21 12H9\"/>", "home": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.2-6 8-6s7 2 8 6\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/>", "send": "<path d=\"M21 3L10 14\"/><path d=\"M21 3l-7 18-4-7-7-4z\"/>", "shield": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "file": "<path d=\"M6 3h8l5 5v13H6z\"/><path d=\"M14 3v5h5\"/><path d=\"M9 13h6M9 17h6\"/>", "login": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"M10 17l5-5-5-5\"/><path d=\"M15 12H3\"/>"};
+    var RULES = [
+        [/تسجيل (ال)?خروج/, 'logout'], [/تسجيل (ال)?دخول/, 'login'], [/^بحث|^ابحث/, 'search'],
+        [/استرجاع|استعادة/, 'restore'], [/حذف|محذوف/, 'trash'], [/تعديل|تحرير/, 'edit'],
+        [/طباعة/, 'print'], [/اكسل|إكسل|excel|تصدير|استيراد|قالب/i, 'sheet'],
+        [/إنشاء|اضافة|إضافة|جديد|^\+/, 'plus'], [/إجابة|رد/, 'reply'], [/حفظ/, 'save'],
+        [/اعتماد|تدقيق|تأكيد|تحقق/, 'check'], [/إرسال|ارسال/, 'send'],
+        [/عرض|تفاصيل/, 'eye'], [/إعادة ضبط|مسح/, 'reset'], [/أعمدة/, 'columns'],
+        [/كلمة المرور|بيانات الدخول|المصادقة/, 'key'], [/صلاحيات/, 'shield'],
+        [/معلومات المستخدم|حسابي/, 'user'], [/الرئيسية|البوابة|بوابة البرامج/, 'home'],
+        [/التالي/, 'next'], [/السابق|رجوع|العودة/, 'back'], [/تقرير/, 'file']
+    ];
+    function svgIcon(name) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'ui-ico');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = ICONS[name];
+        return svg;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.app-ui :is(.btn, .topbar-nav a, .top-actions button, .top-actions .portal-action-btn, .back, .card-head .actions button)'), function (node) {
+        if (node.querySelector('svg') || node.hasAttribute('data-theme-toggle') || node.classList.contains('user-chip') || node.closest('.sidebar')) { return; }
+        var text = (node.textContent || '').trim();
+        if (!text || text.length > 40 || /^صفحة /.test(text)) { return; }
+        for (var i = 0; i < RULES.length; i++) {
+            if (RULES[i][0].test(text)) {
+                if (/^\+\s*/.test(text) && node.childNodes.length === 1) { node.textContent = text.replace(/^\+\s*/, ''); }
+                node.insertBefore(svgIcon(RULES[i][1]), node.firstChild);
+                break;
+            }
+        }
+    });
+
+    /* ---------- صف الجدول الفارغ ---------- */
+    Array.prototype.forEach.call(document.querySelectorAll('.table-wrap tbody tr'), function (row) {
+        if (row.cells.length === 1 && row.cells[0].colSpan > 1) { row.classList.add('ui-empty-row'); }
+    });
+
+    /* ---------- أيقونة عنوان الصفحة من القائمة ---------- */
+    var titleIcon = document.querySelector('.card-title-icon');
+    if (titleIcon) {
+        var activeLink = document.querySelector('.sidebar a.sidebar-link.active[data-icon]');
+        var path = location.pathname;
+        var guess = activeLink ? activeLink.getAttribute('data-icon')
+            : (/users/.test(path) ? 'users' : /permissions/.test(path) ? 'shield' : /audit/.test(path) ? 'audit'
+            : /two-factor|credentials|user\/info/.test(path) ? 'key' : /create/.test(path) ? 'send' : /responder/.test(path) ? 'inbox'
+            : /reviewer/.test(path) ? 'check' : /asker/.test(path) ? 'dashboard' : '');
+        if (guess) { titleIcon.setAttribute('data-icon', guess); }
+    }
+
     /* ---------- الترحيب والساعة ---------- */
     var greet = document.querySelector('[data-ui-greet]');
     if (greet) {

@@ -547,6 +547,13 @@
             </div>
         </a>
         <div class="topbar-nav">
+            @if ($authUser)
+                @php($uiRoleLabel = \App\Models\AppUser::ROLE_LABELS[$authUser->role] ?? $authUser->role)
+                <a class="user-chip" href="{{ \Illuminate\Support\Facades\Route::has('user.info') ? route('user.info') : '#' }}" title="معلومات المستخدم">
+                    <span class="user-chip-avatar" aria-hidden="true">{{ mb_substr((string) $authUser->username, 0, 1) }}</span>
+                    <span class="user-chip-text"><strong>{{ $authUser->username }}</strong><small>{{ $uiRoleLabel }}</small></span>
+                </a>
+            @endif
             @include('partials.theme-toggle')
             @if (! request()->routeIs('dashboard.asker'))
                 <a class="btn" href="/">الرئيسية</a>
@@ -558,61 +565,65 @@
     <div class="shell {{ $hideSidebar ? '' : 'shell-grid' }}">
         @if (! $hideSidebar)
             <aside class="sidebar">
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-logo"><img src="/brand-logo-clean.png" alt="" data-hide-on-error></span>
+                    <span><strong>بوابة المنتسب</strong><small>مدينة الإمام الحسين (ع) للزائرين</small></span>
+                </div>
                 <h2 class="sidebar-title">القائمة الرئيسية</h2>
                 <nav class="sidebar-menu" aria-label="روابط النظام">
-                    <a class="sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}" href="/">الرئيسية</a>
-                    <a class="sidebar-link {{ request()->routeIs('login.form') ? 'active' : '' }}" href="{{ route('login.form') }}">تسجيل الدخول</a>
+                    <a class="sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}" data-icon="home" href="/">الرئيسية</a>
+                    <a data-icon="login" class="sidebar-link {{ request()->routeIs('login.form') ? 'active' : '' }}" href="{{ route('login.form') }}">تسجيل الدخول</a>
                     @if ($showUsersLink)
-                        <a class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">المستخدمين</a>
+                        <a class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}" data-icon="users" href="{{ route('users.index') }}">المستخدمين</a>
                     @endif
                     @if ($showTrackMemberLink)
-                        <a class="sidebar-link {{ request()->routeIs('dashboard.asker') ? 'active' : '' }}" href="{{ route('dashboard.asker') }}">متابعة المنتسب</a>
+                        <a class="sidebar-link {{ request()->routeIs('dashboard.asker') ? 'active' : '' }}" data-icon="track" href="{{ route('dashboard.asker') }}">متابعة المنتسب</a>
                     @endif
                     @if ($showPermissionsLink)
-                        <a class="sidebar-link {{ request()->routeIs('permissions.members.*') ? 'active' : '' }}" href="{{ route('permissions.members.index') }}">الصلاحيات</a>
+                        <a class="sidebar-link {{ request()->routeIs('permissions.members.*') ? 'active' : '' }}" data-icon="shield" href="{{ route('permissions.members.index') }}">الصلاحيات</a>
                     @endif
                     @foreach(['divisions' => 'الشعب', 'units' => 'الوحدات'] as $organizationKind => $organizationLabel)
                         @if(\App\Support\AppAuth::can(request(), "report-organization.$organizationKind.view"))
-                            <a class="sidebar-link {{ request()->routeIs("report-organization.$organizationKind.*") ? 'active' : '' }}" href="{{ route("report-organization.$organizationKind.index") }}">{{ $organizationLabel }}</a>
+                            <a class="sidebar-link {{ request()->routeIs("report-organization.$organizationKind.*") ? 'active' : '' }}" data-icon="{{ $organizationKind === 'divisions' ? 'building' : 'grid' }}" href="{{ route("report-organization.$organizationKind.index") }}">{{ $organizationLabel }}</a>
                         @endif
                     @endforeach
                     @if ($showAuditLogsLink)
-                        <a class="sidebar-link {{ request()->routeIs('security.audit-logs') ? 'active' : '' }}" href="{{ route('security.audit-logs') }}">سجل التدقيق</a>
+                        <a class="sidebar-link {{ request()->routeIs('security.audit-logs') ? 'active' : '' }}" data-icon="audit" href="{{ route('security.audit-logs') }}">سجل التدقيق</a>
                     @endif
 
                     @if ($showAskerDashboardLink || $showAskerCreateLink)
                         <div class="sidebar-section-title">صفحات المستفسر</div>
                     @endif
                     @if ($showAskerDashboardLink)
-                        <a class="sidebar-link {{ request()->routeIs('dashboard.asker') ? 'active' : '' }}" href="{{ route('dashboard.asker') }}">لوحة المستفسر</a>
+                        <a class="sidebar-link {{ request()->routeIs('dashboard.asker') ? 'active' : '' }}" data-icon="dashboard" href="{{ route('dashboard.asker') }}">لوحة المستفسر</a>
                     @endif
                     @if ($showAskerCreateLink)
-                        <a class="sidebar-link {{ request()->routeIs('asker.inquiries.create') ? 'active' : '' }}" href="{{ route('asker.inquiries.create') }}">إرسال استفسار جديد</a>
+                        <a class="sidebar-link {{ request()->routeIs('asker.inquiries.create') ? 'active' : '' }}" data-icon="send" href="{{ route('asker.inquiries.create') }}">إرسال استفسار جديد</a>
                     @endif
 
                     @if ($showResponderDashboardLink || $showResponderDeletedLink || $showResponderReportLink)
                         <div class="sidebar-section-title">صفحات المجيب</div>
                     @endif
                     @if ($showResponderDashboardLink)
-                        <a class="sidebar-link {{ request()->routeIs('dashboard.responder') ? 'active' : '' }}" href="{{ route('dashboard.responder') }}">لوحة المجيب</a>
+                        <a class="sidebar-link {{ request()->routeIs('dashboard.responder') ? 'active' : '' }}" data-icon="inbox" href="{{ route('dashboard.responder') }}">لوحة المجيب</a>
                     @endif
                     @if ($showResponderDeletedLink)
-                        <a class="sidebar-link {{ request()->routeIs('responder.inquiries.deleted') ? 'active' : '' }}" href="{{ route('responder.inquiries.deleted') }}">المحذوف مؤخرا</a>
+                        <a class="sidebar-link {{ request()->routeIs('responder.inquiries.deleted') ? 'active' : '' }}" data-icon="trash" href="{{ route('responder.inquiries.deleted') }}">المحذوف مؤخرا</a>
                     @endif
                     @if ($showResponderReportLink)
-                        <a class="sidebar-link {{ request()->routeIs('responder.inquiries.report.print') ? 'active' : '' }}" href="{{ route('responder.inquiries.report.print') }}" target="_blank">طباعة تقرير</a>
+                        <a class="sidebar-link {{ request()->routeIs('responder.inquiries.report.print') ? 'active' : '' }}" data-icon="print" href="{{ route('responder.inquiries.report.print') }}" target="_blank">طباعة تقرير</a>
                     @endif
 
                     @if ($showReviewerDashboardLink)
                         <div class="sidebar-section-title">صفحات المدقق</div>
-                        <a class="sidebar-link {{ request()->routeIs('dashboard.reviewer') || request()->routeIs('reviewer.inquiries.*') ? 'active' : '' }}" href="{{ route('dashboard.reviewer') }}">لوحة المدقق</a>
+                        <a class="sidebar-link {{ request()->routeIs('dashboard.reviewer') || request()->routeIs('reviewer.inquiries.*') ? 'active' : '' }}" data-icon="check" href="{{ route('dashboard.reviewer') }}">لوحة المدقق</a>
                     @endif
 
                     @if ($currentRole)
                         <div class="sidebar-section-title">الحساب</div>
                         <form method="POST" action="{{ route('logout.home') }}" class="no-margin">
                             @csrf
-                            <button type="submit" class="sidebar-link sidebar-logout-btn">تسجيل خروج</button>
+                            <button type="submit" class="sidebar-link sidebar-logout-btn" data-icon="logout">تسجيل خروج</button>
                         </form>
                     @endif
                 </nav>
@@ -621,7 +632,13 @@
 
         <main class="card" id="main-content" tabindex="-1">
             <div class="card-head">
-                <h1>@yield('page-title', 'إدارة المستخدمين')</h1>
+                <div class="card-title">
+                    <span class="card-title-icon" aria-hidden="true"></span>
+                    <div>
+                        <h1>@yield('page-title', 'إدارة المستخدمين')</h1>
+                        @hasSection('page-subtitle')<p class="card-subtitle">@yield('page-subtitle')</p>@endif
+                    </div>
+                </div>
                 <div class="actions">
                     @yield('header-actions')
                 </div>

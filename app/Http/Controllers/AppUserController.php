@@ -52,7 +52,43 @@ class AppUserController extends Controller
 
         $users = $query->latest()->paginate(15)->appends($request->query());
 
-        return view('users.index', compact('users'));
+        $userInsights = $this->buildUserInsights();
+
+        return view('users.index', compact('users', 'userInsights'));
+    }
+
+    /**
+     * أرقام ومخططات صفحة المستخدمين. محمية حتى لا تتعطل الصفحة.
+     */
+    private function buildUserInsights(): array
+    {
+        $insights = ['total' => 0, 'new_month' => 0, 'roles' => [], 'divisions' => [], 'with_employee_number' => 0];
+
+        try {
+            $insights['total'] = AppUser::query()->count();
+            $insights['new_month'] = AppUser::query()->where('created_at', '>=', now()->startOfMonth())->count();
+            $insights['with_employee_number'] = AppUser::query()->whereNotNull('employee_number')->where('employee_number', '!=', '')->count();
+            $insights['roles'] = AppUser::query()
+                ->selectRaw('role, COUNT(*) as aggregate')
+                ->groupBy('role')
+                ->pluck('aggregate', 'role')
+                ->map(fn ($count) => (int) $count)
+                ->all();
+            $insights['divisions'] = AppUser::query()
+                ->whereNotNull('division')
+                ->where('division', '!=', '')
+                ->selectRaw('division, COUNT(*) as aggregate')
+                ->groupBy('division')
+                ->orderByDesc('aggregate')
+                ->limit(8)
+                ->pluck('aggregate', 'division')
+                ->map(fn ($count) => (int) $count)
+                ->all();
+        } catch (\Throwable $e) {
+            // تبقى القيم الافتراضية
+        }
+
+        return $insights;
     }
 
     public function create(): View

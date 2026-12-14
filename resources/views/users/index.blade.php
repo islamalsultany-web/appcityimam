@@ -14,6 +14,8 @@
 @endsection
 
 @section('content')
+    @include('users.partials.insights')
+
     <form method="GET" action="{{ route('users.index') }}" class="form-grid mb-14">
         <div class="field">
             <label for="username">اسم المستخدم</label>

@@ -12,6 +12,8 @@
 @endsection
 
 @section('content')
+    @include('security.partials.insights')
+
     <p class="muted no-mt">
         هذه الصفحة متاحة فقط للسوبر أدمن، وتعرض العمليات الحساسة داخل النظام.
     </p>
