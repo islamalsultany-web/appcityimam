@@ -752,7 +752,7 @@ body {
 
     <main class="main">
         <h2 class="section-title">بوابة المنتسب الرقمية</h2>
-        <a class="app-card" data-id="hr" data-title="الخدمات الادارية" href="{{ $portalLinks['hr'] }}" target="_blank" rel="noopener noreferrer" draggable="true">
+        <a class="app-card" data-id="hr" data-title="الخدمات الادارية" href="{{ $portalLinks['hr'] }}" draggable="true">
             <h3>الخدمات الادارية</h3>
             <div class="icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">

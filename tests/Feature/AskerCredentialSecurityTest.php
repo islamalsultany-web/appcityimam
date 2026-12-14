@@ -105,7 +105,7 @@ class AskerCredentialSecurityTest extends TestCase
             'password_confirmation' => 'SecurePass1',
         ]);
 
-        $update->assertRedirect(route('dashboard.asker'));
+        $update->assertRedirect(route('home'));
 
         $asker->refresh();
         $this->assertFalse($asker->must_change_credentials);

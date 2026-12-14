@@ -51,7 +51,7 @@ class PortalController extends Controller
             'dashboardRoute' => $dashboardRoute,
             'inquiryUrl' => $inquiryUrl,
             'portalLinks' => [
-                'hr' => (string) config('portal.hr_url'),
+                'hr' => route('hr.followup'),
                 'finance' => (string) config('portal.finance_url'),
                 'assets' => (string) config('portal.assets_url'),
             ],

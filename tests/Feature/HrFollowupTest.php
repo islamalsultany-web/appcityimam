@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AppUser;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class HrFollowupTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_sent_to_login(): void
+    {
+        $this->get(route('hr.followup'))->assertRedirect(route('login.form'));
+    }
+
+    public function test_portal_button_opens_followup_fed_by_the_hr_api(): void
+    {
+        $user = AppUser::factory()->create([
+            'role' => 'asker',
+            'employee_number' => '33823',
+            'must_change_credentials' => false,
+        ]);
+
+        Http::fake([
+            '*/api/portal/employee-followup*' => Http::response([
+                'employee' => [
+                    'full_name' => 'أحمد علي',
+                    'employee_number' => '33823',
+                    'badge_number' => '900',
+                    'division_name' => 'الإدارة',
+                    'unit_name' => 'الذاتية',
+                    'job_title' => 'موظف',
+                ],
+                'counts' => ['leave_records' => 2, 'remaining_leave_balance' => 11, 'hourly_leaves' => 0, 'appreciation_letters' => 1, 'annual_increments' => 0, 'penalties' => 0, 'land_plots' => 0],
+                'leaves' => [['from_date' => '2026-01-01', 'to_date' => '2026-01-03', 'status' => 'إجازة اعتيادية', 'days' => 3, 'note' => null]],
+                'hourly_leaves' => [],
+                'appreciation_letters' => [],
+                'annual_increments' => [],
+                'penalties' => [],
+                'land_plots' => [],
+            ]),
+        ]);
+
+        $this->actingAs($user)->get(route('home'))
+            ->assertOk()
+            ->assertSee(route('hr.followup'), false);
+
+        $this->actingAs($user)->get(route('hr.followup'))
+            ->assertOk()
+            ->assertSee('أحمد علي')
+            ->assertSee('إجازة اعتيادية');
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/api/portal/employee-followup')
+                && $request['q'] === '33823'
+                && $request->hasHeader('Authorization');
+        });
+    }
+}

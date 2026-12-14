@@ -6,7 +6,6 @@ use App\Http\Requests\UpdateAskerCredentialsRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Models\AppUser;
 use App\Support\AdminTwoFactor;
-use App\Support\AppHomeRoute;
 use App\Support\AppUserLogin;
 use App\Support\EmployeeCredentialSecurity;
 use App\Support\AuditLogger;
@@ -30,7 +29,7 @@ class AuthController extends Controller
                 return redirect()->route('user.credentials.setup');
             }
 
-            return redirect()->route(AppHomeRoute::forRole((string) $request->session()->get('auth_app_role')));
+            return redirect()->route('home');
         }
 
         return view('auth.login');
@@ -104,7 +103,7 @@ class AuthController extends Controller
             return redirect()->route('user.two-factor.verify');
         }
 
-        return redirect()->route(AppHomeRoute::forRole($user->role));
+        return redirect()->route('home');
     }
 
     public function showCredentialsSetup(Request $request): View|RedirectResponse
@@ -116,7 +115,7 @@ class AuthController extends Controller
         }
 
         if (! EmployeeCredentialSecurity::mustChangeCredentials($user)) {
-            return redirect()->route(AppHomeRoute::forRole($user->role));
+            return redirect()->route('home');
         }
 
         return view('auth.credentials-setup', compact('user'));
@@ -146,7 +145,7 @@ class AuthController extends Controller
         ]);
 
         return redirect()
-            ->route(AppHomeRoute::forRole($user->role))
+            ->route('home')
             ->with('success', 'تم تحديث بيانات الدخول بنجاح. يمكنك الآن استخدام النظام بأمان.');
     }
 
@@ -185,7 +184,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return redirect()->route('login.form');
     }
 
     public function userInfo(Request $request): View|RedirectResponse

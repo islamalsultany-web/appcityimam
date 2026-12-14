@@ -148,6 +148,7 @@ class OfficialReportTest extends TestCase
 
     public function test_guests_must_log_in_before_accessing_reports(): void
     {
+        $this->get(route('home'))->assertRedirect(route('login.form'));
         $this->get(route('official-reports.index'))->assertRedirect(route('login.form'));
         $this->get(route('official-reports.create', ['start' => 'source']))->assertRedirect(route('login.form'));
         $this->postJson(route('official-reports.store'), $this->payload())->assertRedirect(route('login.form'));
@@ -157,7 +158,7 @@ class OfficialReportTest extends TestCase
     public function test_portal_contains_program_and_legacy_session_can_create_report(): void
     {
         $user = $this->user();
-        $this->get(route('home'))->assertOk()->assertSee('برنامج التقارير الرسمية');
+        $this->actingAs($user)->get(route('home'))->assertOk()->assertSee('برنامج التقارير الرسمية');
         $this->withSession(['auth_app_user_id' => $user->id])
             ->get(route('official-reports.create'))->assertOk()->assertSee($user->username);
         $this->postJson(route('official-reports.store'), $this->payload())->assertCreated();

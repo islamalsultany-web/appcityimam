@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InquiryAttachmentController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\MemberPermissionController;
+use App\Http\Controllers\HrFollowupController;
 use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,10 +15,12 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login.form');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/logout-home', [AuthController::class, 'logoutHome'])->name('logout.home');
-Route::get('/logout-home', [PortalController::class, 'index'])->name('logout.home.legacy');
-
-Route::get('/', [PortalController::class, 'index'])->name('home');
-Route::get('/index2', [PortalController::class, 'index'])->name('index2');
+Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
+    Route::get('/', [PortalController::class, 'index'])->name('home');
+    Route::get('/hr/followup', [HrFollowupController::class, 'index'])->name('hr.followup');
+    Route::get('/index2', [PortalController::class, 'index'])->name('index2');
+    Route::get('/logout-home', [PortalController::class, 'index'])->name('logout.home.legacy');
+});
 
 Route::get('/up', fn () => response('OK', 200, [
     'Content-Type' => 'text/plain; charset=UTF-8',

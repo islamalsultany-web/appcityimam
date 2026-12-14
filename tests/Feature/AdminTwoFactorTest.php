@@ -28,7 +28,7 @@ class AdminTwoFactorTest extends TestCase
             'role' => 'admin', 'username' => 'admin-no-code',
             'password' => Hash::make('AdminPass1'), 'must_change_credentials' => false,
         ]);
-        $home = route(\App\Support\AppHomeRoute::forRole($admin->role));
+        $home = route('home');
         $this->post(route('login.submit'), [
             'username' => $admin->username, 'password' => 'AdminPass1',
         ])->assertRedirect($home);
@@ -107,7 +107,7 @@ class AdminTwoFactorTest extends TestCase
             'code' => Totp::currentCode($secret),
         ]);
 
-        $verify->assertRedirect(route('dashboard.responder'));
+        $verify->assertRedirect(route('home'));
 
         $users = $this->withSession([
             'auth_app_user_id' => $admin->id,

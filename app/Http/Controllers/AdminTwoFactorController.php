@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AppUser;
 use App\Support\AdminTwoFactor;
 use App\Support\AppAuth;
-use App\Support\AppHomeRoute;
 use App\Support\AuditLogger;
 use App\Support\Totp;
 use Illuminate\Http\RedirectResponse;
@@ -19,12 +18,12 @@ class AdminTwoFactorController extends Controller
     public function showSetup(Request $request): View|RedirectResponse
     {
         if (! AdminTwoFactor::isEnabled()) {
-            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+            return redirect()->route('home');
         }
         $user = $this->adminUser($request);
 
         if (AdminTwoFactor::isConfigured($user)) {
-            return redirect()->route(AppHomeRoute::forRole($user->role));
+            return redirect()->route('home');
         }
 
         if (! $request->session()->has('pending_two_factor_secret')) {
@@ -45,7 +44,7 @@ class AdminTwoFactorController extends Controller
     public function confirmSetup(Request $request): RedirectResponse
     {
         if (! AdminTwoFactor::isEnabled()) {
-            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+            return redirect()->route('home');
         }
         $user = $this->adminUser($request);
 
@@ -78,14 +77,14 @@ class AdminTwoFactorController extends Controller
         ]);
 
         return redirect()
-            ->route(AppHomeRoute::forRole($user->role))
+            ->route('home')
             ->with('success', 'تم تفعيل المصادقة الثنائية بنجاح.');
     }
 
     public function showVerify(Request $request): View|RedirectResponse
     {
         if (! AdminTwoFactor::isEnabled()) {
-            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+            return redirect()->route('home');
         }
         $user = $this->adminUser($request);
 
@@ -94,7 +93,7 @@ class AdminTwoFactorController extends Controller
         }
 
         if (AdminTwoFactor::sessionPassed($request)) {
-            return redirect()->route(AppHomeRoute::forRole($user->role));
+            return redirect()->route('home');
         }
 
         return view('auth.two-factor-verify', compact('user'));
@@ -103,7 +102,7 @@ class AdminTwoFactorController extends Controller
     public function submitVerify(Request $request): RedirectResponse
     {
         if (! AdminTwoFactor::isEnabled()) {
-            return redirect()->route(AppHomeRoute::forRole(AppAuth::user($request)?->role ?? ''));
+            return redirect()->route('home');
         }
         $user = $this->adminUser($request);
 
@@ -136,7 +135,7 @@ class AdminTwoFactorController extends Controller
         ]);
 
         return redirect()
-            ->route(AppHomeRoute::forRole($user->role))
+            ->route('home')
             ->with('success', 'تم التحقق بنجاح.');
     }
 
