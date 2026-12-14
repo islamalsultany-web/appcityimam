@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\AppAuth;
 use App\Support\AuditLogger;
+use App\Support\PortalFollowupQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
@@ -40,21 +41,23 @@ class ExternalFollowupController extends Controller
     private function show(Request $request, string $system, string $title, string $subtitle, string $baseUrl, string $token, string $missingNumber): View
     {
         $user = AppAuth::user($request);
-        $canSearch = $user && ($user->role === 'admin' || $user->hasRole('admin'));
-        $ownNumber = trim((string) ($user->employee_number ?? ''));
-        $queryText = $canSearch ? trim((string) $request->query('q', $ownNumber)) : $ownNumber;
+        $resolved = PortalFollowupQuery::resolve($request, $user);
+        $canSearch = $resolved['can_search'];
+        $queryText = $resolved['query'];
         $startDate = $this->dateQuery($request, 'start_date');
         $endDate = $this->dateQuery($request, 'end_date');
         $report = null;
-        $error = null;
+        $error = $resolved['error'];
 
-        if ($queryText === '') {
+        if ($error === null && $queryText === '') {
             $error = $canSearch
                 ? 'أدخل الرقم الوظيفي أو رقم الباج أو الاسم لعرض بيانات المتابعة.'
                 : 'لا يوجد رقم وظيفي مرتبط بهذا الحساب، لذلك '.$missingNumber;
-        } elseif ($startDate !== null && $endDate !== null && $startDate > $endDate) {
+        } elseif ($error === null && $startDate !== null && $endDate !== null && $startDate > $endDate) {
             $error = 'تاريخ النهاية يجب أن يكون أكبر من أو يساوي تاريخ البداية.';
-        } else {
+        } elseif ($error === null && ! PortalFollowupQuery::apiConfigured($baseUrl, $token)) {
+            $error = 'خدمة المتابعة غير مُعدّة على الخادم.';
+        } elseif ($error === null) {
             try {
                 $response = Http::withToken($token)
                     ->timeout(20)

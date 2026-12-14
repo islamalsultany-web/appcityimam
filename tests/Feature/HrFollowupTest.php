@@ -145,4 +145,56 @@ class HrFollowupTest extends TestCase
             ->assertSee('المواد على الذمة')
             ->assertSee('حاسبة');
     }
+
+    public function test_non_admin_cannot_search_another_employee_number(): void
+    {
+        Http::fake([
+            '*/api/portal/employee-followup*' => Http::response([
+                'employee' => ['full_name' => 'مالك الحساب', 'employee_number' => '33823'],
+                'counts' => ['leave_records' => 0, 'remaining_leave_balance' => 0, 'hourly_leaves' => 0, 'appreciation_letters' => 0, 'annual_increments' => 0, 'penalties' => 0, 'land_plots' => 0],
+                'leaves' => [],
+                'hourly_leaves' => [],
+                'appreciation_letters' => [],
+                'annual_increments' => [],
+                'penalties' => [],
+                'land_plots' => [],
+            ]),
+        ]);
+
+        $user = AppUser::factory()->create([
+            'role' => 'asker',
+            'employee_number' => '33823',
+            'must_change_credentials' => false,
+        ]);
+
+        $this->actingAs($user)->get(route('hr.followup', ['q' => '99999']))
+            ->assertOk()
+            ->assertSee('مالك الحساب');
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/api/portal/employee-followup')
+                && $request['q'] === '33823';
+        });
+        Http::assertNotSent(function ($request) {
+            return ($request['q'] ?? null) === '99999';
+        });
+    }
+
+    public function test_followup_fails_closed_without_api_token(): void
+    {
+        config(['portal.hr_api_token' => '']);
+        Http::fake();
+
+        $user = AppUser::factory()->create([
+            'role' => 'asker',
+            'employee_number' => '33823',
+            'must_change_credentials' => false,
+        ]);
+
+        $this->actingAs($user)->get(route('hr.followup'))
+            ->assertOk()
+            ->assertSee('خدمة المتابعة غير مُعدّة على الخادم.');
+
+        Http::assertNothingSent();
+    }
 }

@@ -69,4 +69,38 @@ class SecurityBaselineTest extends TestCase
             'actor_user_id' => $user->id,
         ]);
     }
+
+    public function test_portal_api_tokens_are_not_hardcoded_in_config_defaults(): void
+    {
+        $portalSource = file_get_contents(base_path('config/portal.php'));
+        $this->assertIsString($portalSource);
+        $this->assertStringNotContainsString("env('PORTAL_HR_API_TOKEN', '", $portalSource);
+        $this->assertStringNotContainsString("env('PORTAL_FINANCE_API_TOKEN', '", $portalSource);
+        $this->assertStringNotContainsString("env('PORTAL_ASSETS_API_TOKEN', '", $portalSource);
+    }
+
+    public function test_robots_txt_disallows_crawling_the_portal(): void
+    {
+        $this->get(route('robots'))
+            ->assertOk()
+            ->assertSee("Disallow: /\n", false);
+    }
+
+    public function test_oversized_followup_query_is_rejected_without_calling_upstream(): void
+    {
+        Http::fake();
+        $user = AppUser::factory()->create([
+            'role' => 'admin',
+            'employee_number' => '10001',
+            'password' => Hash::make('SecurePass#2026'),
+            'must_change_credentials' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('hr.followup', ['q' => str_repeat('9', 200)]))
+            ->assertOk()
+            ->assertSee('نص البحث طويل جداً');
+
+        Http::assertNothingSent();
+    }
 }

@@ -275,7 +275,11 @@ class OfficialReportController extends Controller
 
     private function aiEnabled(): bool
     {
-        return filled(config('reporting.ai.key')) && filled(config('reporting.ai.model'));
+        $endpoint = (string) config('reporting.ai.endpoint');
+
+        return filled(config('reporting.ai.key'))
+            && filled(config('reporting.ai.model'))
+            && str_starts_with($endpoint, 'https://');
     }
 
     private function checkAccess(Request $request, OfficialReport $report): void

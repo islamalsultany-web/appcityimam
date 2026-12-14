@@ -1,5 +1,12 @@
 <?php
-// Create `appcityimam` database if not exists using PDO
+// Local bootstrap helper: create `appcityimam` if missing. CLI only — never serve over HTTP.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo "Forbidden\n";
+    exit(1);
+}
+
 $host = '127.0.0.1';
 $port = 3306;
 $user = 'root';
