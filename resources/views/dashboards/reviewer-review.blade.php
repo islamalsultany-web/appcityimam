@@ -45,7 +45,7 @@
         <li><strong>الأولوية:</strong> {{ $priorityLabels[$inquiry->priority] ?? $inquiry->priority }}</li>
         <li><strong>نوع الاستفسار:</strong> {{ $typeLabels[$inquiry->inquiry_type] ?? $inquiry->inquiry_type }}</li>
         <li><strong>حالة التدقيق:</strong> <span class="role-chip {{ $inquiry->reviewStatusBadgeClass() }}">{{ $inquiry->reviewStatusLabel() }}</span></li>
-        <li><strong>تاريخ الرد:</strong> {{ $inquiry->responded_at?->format('Y-m-d H:i') ?? '-' }}</li>
+        <li><strong>تاريخ الرد:</strong> {{ $inquiry->responded_at?->format('d/m/Y H:i') ?? '-' }}</li>
         <li><strong>آخر مدقق:</strong> {{ $inquiry->reviewer?->username ?? '-' }}</li>
         <li class="full"><strong>عنوان الاستفسار:</strong> {{ $inquiry->title }}</li>
         <li class="full"><strong>نص الاستفسار:</strong> {{ $inquiry->body }}</li>

@@ -14,7 +14,7 @@
             @foreach ($rows as $row)
                 <tr>
                     @foreach ($row as $cell)
-                        <td>{{ $cell }}</td>
+                        <td>{{ \App\Support\DisplayDate::value($cell) }}</td>
                     @endforeach
                 </tr>
             @endforeach

@@ -51,7 +51,9 @@ class HrFollowupTest extends TestCase
         $this->actingAs($user)->get(route('hr.followup'))
             ->assertOk()
             ->assertSee('أحمد علي')
-            ->assertSee('إجازة اعتيادية');
+            ->assertSee('إجازة اعتيادية')
+            ->assertSee('01/01/2026')
+            ->assertSee('03/01/2026');
 
         Http::assertSent(function ($request) {
             return str_contains($request->url(), '/api/portal/employee-followup')

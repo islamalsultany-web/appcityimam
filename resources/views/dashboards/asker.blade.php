@@ -206,8 +206,8 @@
                         <td>
                             <span class="role-chip {{ $inquiry->statusBadgeClass(true) }}">{{ $inquiry->displayStatusLabel() }}</span>
                         </td>
-                        <td>{{ $inquiry->created_at?->format('Y-m-d H:i') }}</td>
-                        <td>{{ $inquiry->responded_at?->format('Y-m-d H:i') ?? '-' }}</td>
+                        <td>{{ $inquiry->created_at?->format('d/m/Y H:i') }}</td>
+                        <td>{{ $inquiry->responded_at?->format('d/m/Y H:i') ?? '-' }}</td>
                         <td>{{ $inquiry->publicResponseBody() ? \Illuminate\Support\Str::limit($inquiry->publicResponseBody(), 70) : $inquiry->publicResponsePlaceholder() }}</td>
                         <td>
                             <div class="actions">

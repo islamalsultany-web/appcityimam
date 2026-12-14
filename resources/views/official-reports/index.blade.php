@@ -25,7 +25,7 @@
     <article class="bg-white border rounded-2xl p-6 shadow-sm">
         <div class="text-sm text-emerald-700">{{ \App\Support\ReportPeriods::LABELS[$report->frequency] }} · {{ $report->division }}</div>
         <h2 class="text-lg font-bold my-3">{{ $report->title }}</h2>
-        <p class="text-sm text-slate-500 mb-5">{{ $report->starts_on->format('Y/m/d') }} — {{ $report->ends_on->format('Y/m/d') }}</p>
+        <p class="text-sm text-slate-500 mb-5">{{ $report->starts_on->format('d/m/Y') }} — {{ $report->ends_on->format('d/m/Y') }}</p>
         <div class="flex flex-wrap justify-between items-center gap-3"><a class="text-navy-700 font-bold" href="{{ route('official-reports.edit', $report) }}">فتح وتحرير ←</a>
         <a class="report-preview-link" href="{{ route('official-reports.edit', ['official_report' => $report, 'preview' => 1]) }}" target="_blank" rel="noopener" aria-label="معاينة التقرير قبل الطباعة: {{ $report->title }}">معاينة قبل الطباعة</a>
         <a class="report-print-link" href="{{ route('official-reports.edit', ['official_report' => $report, 'print' => 1]) }}" target="_blank" rel="noopener" aria-label="طباعة التقرير: {{ $report->title }}">طباعة / PDF</a>

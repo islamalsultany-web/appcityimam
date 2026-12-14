@@ -30,7 +30,7 @@
                         <td>{{ $inquiry->id }}</td>
                         <td>{{ $inquiry->asker?->username ?? '-' }}</td>
                         <td>{{ $inquiry->title }}</td>
-                        <td>{{ $inquiry->deleted_at?->format('Y-m-d H:i') }}</td>
+                        <td>{{ $inquiry->deleted_at?->format('d/m/Y H:i') }}</td>
                         <td>
                             <form method="POST" action="{{ route('responder.inquiries.restore', $inquiry->id) }}" class="no-margin">
                                 @csrf

@@ -1,0 +1,35 @@
+/* Flatpickr shares the workspace palette; dates remain left-to-right in RTL forms. */
+.app-ui .app-date-display { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+.app-ui .flatpickr-calendar {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgb(0 0 0 / 16%);
+    font-family: 'Cairo', Tahoma, sans-serif;
+    font-size: 13px;
+}
+.app-ui .flatpickr-calendar::before, .app-ui .flatpickr-calendar::after { display: none; }
+.app-ui .flatpickr-months { padding-block: 6px; }
+.app-ui .flatpickr-months .flatpickr-month, .app-ui .flatpickr-weekdays,
+.app-ui .flatpickr-monthDropdown-months, .app-ui .flatpickr-current-month input.cur-year { color: var(--ink); fill: var(--ink); background: var(--surface); }
+.app-ui .flatpickr-current-month { font-size: 110%; display: flex; justify-content: center; align-items: center; gap: 4px; padding-top: 6px; }
+.app-ui .flatpickr-current-month .flatpickr-monthDropdown-months { padding: 0 4px; font-family: inherit; font-weight: 700; }
+.app-ui .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month { background: var(--surface); }
+.app-ui .flatpickr-current-month input.cur-year { min-height: 0; font-family: inherit; padding-inline: 4px; }
+.app-ui .flatpickr-months .flatpickr-prev-month, .app-ui .flatpickr-months .flatpickr-next-month { top: 6px; color: var(--ink); fill: var(--ink); }
+.app-ui .flatpickr-months .flatpickr-prev-month:hover svg, .app-ui .flatpickr-months .flatpickr-next-month:hover svg { fill: var(--primary); }
+.app-ui .flatpickr-weekday { color: var(--soft); font-size: 11px; font-weight: 700; background: var(--surface); }
+.app-ui .flatpickr-day { color: var(--ink); border-radius: 10px; font-variant-numeric: tabular-nums; }
+.app-ui .flatpickr-day.today { border-color: var(--primary); }
+.app-ui .flatpickr-day:hover, .app-ui .flatpickr-day:focus { color: var(--primary); background: var(--tint); border-color: var(--tint); }
+.app-ui .flatpickr-day.selected, .app-ui .flatpickr-day.selected:hover,
+.app-ui .flatpickr-day.today.selected { background: #126b60; border-color: #126b60; color: #fff; }
+.app-ui .flatpickr-day.prevMonthDay, .app-ui .flatpickr-day.nextMonthDay { color: var(--soft); opacity: .6; }
+.app-ui .flatpickr-day.flatpickr-disabled, .app-ui .flatpickr-day.flatpickr-disabled:hover { color: var(--soft); opacity: .35; background: transparent; border-color: transparent; cursor: not-allowed; }
+@media (max-width: 640px) {
+    .app-ui .flatpickr-current-month input.cur-year { font-size: 16px; }
+}
+@media print {
+    .app-ui .flatpickr-calendar { display: none !important; }
+}

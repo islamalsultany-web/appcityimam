@@ -75,7 +75,7 @@
                     <td>
                         @if ($log->created_at)
                             @php($baghdadAt = $log->created_at->timezone('Asia/Baghdad'))
-                            {{ $baghdadAt->format('Y-m-d h:i') }} {{ $baghdadAt->format('A') === 'AM' ? 'ص' : 'م' }}
+                            {{ $baghdadAt->format('d/m/Y h:i') }} {{ $baghdadAt->format('A') === 'AM' ? 'ص' : 'م' }}
                         @else
                             -
                         @endif

@@ -14,6 +14,11 @@ body.app-ui {
     --danger: #b33e4b;
     --tint: #eaf5f1;
     --gold-tint: #faf4e6;
+    --card-blue: #e6efff;
+    --card-green: #e2f4eb;
+    --card-gold: #fff1cc;
+    --card-violet: #eee6fc;
+    --card-rose: #fce6eb;
     --card-radius: 16px;
     --shadow: 0 4px 20px rgb(25 50 70 / 5%);
     --focus-ring: 0 0 0 3px rgb(18 107 96 / 18%);
@@ -39,6 +44,11 @@ body.app-ui.dark {
     --stroke: #34505f;
     --tint: #203f3c;
     --gold-tint: #3c3526;
+    --card-blue: #203b54;
+    --card-green: #1e4138;
+    --card-gold: #443923;
+    --card-violet: #362c4b;
+    --card-rose: #462e3b;
     --shadow: 0 4px 20px rgb(0 0 0 / 12%);
     --focus-ring: 0 0 0 3px rgb(128 210 187 / 24%);
     color-scheme: dark;
@@ -130,6 +140,13 @@ body.app-ui.dark {
     }
     .app-ui .card-head h1 { font-size: clamp(1.15rem, 2vw, 1.5rem); color: var(--ink); font-weight: 800; }
     .app-ui .card-body { padding: 24px; }
+    .app-ui .card-head { background: linear-gradient(110deg, var(--card-green), var(--surface)); }
+    .app-ui .side-card { background: linear-gradient(145deg, var(--card-blue), var(--surface)); }
+    .app-ui .side-card.weather { background: linear-gradient(145deg, var(--card-gold), var(--surface)); }
+    .app-ui .list-grid li:nth-child(4n + 1), .app-ui .module-box:nth-of-type(4n + 1) { background: var(--card-blue); }
+    .app-ui .list-grid li:nth-child(4n + 2), .app-ui .module-box:nth-of-type(4n + 2) { background: var(--card-green); }
+    .app-ui .list-grid li:nth-child(4n + 3), .app-ui .module-box:nth-of-type(4n + 3) { background: var(--card-gold); }
+    .app-ui .list-grid li:nth-child(4n + 4), .app-ui .module-box:nth-of-type(4n + 4) { background: var(--card-violet); }
     .app-ui .actions { gap: 8px; align-items: center; }
     .app-ui .field label, .app-ui .toolbar label, .app-ui .report-filters label, .app-ui .control-card label { color: var(--ink); font-weight: 600; font-size: .85rem; }
     .app-ui .form-grid, .app-ui .list-grid { gap: 18px; }
@@ -209,6 +226,12 @@ body.app-ui.dark {
     .app-ui .stat-needs, .app-ui .stat-deleted { border-inline-start-color: var(--danger); }
     .app-ui .stat-progress { border-inline-start-color: #3d80b3; }
     .app-ui .stat-card.active { outline: 2px solid var(--primary); outline-offset: 2px; background: var(--tint); }
+    .app-ui .stat, .app-ui .stat-card, .app-ui .report-stat-grid > div { background: linear-gradient(135deg, var(--card-green), var(--surface)); }
+    .app-ui .stat-pending, .app-ui .stat-reviewing, .app-ui .stat:nth-child(3n + 2), .app-ui .report-stat-grid > div:nth-child(2) { background: linear-gradient(135deg, var(--card-gold), var(--surface)); }
+    .app-ui .stat-all, .app-ui .stat-progress, .app-ui .report-stat-grid > div:nth-child(3) { background: linear-gradient(135deg, var(--card-blue), var(--surface)); }
+    .app-ui .stat-needs, .app-ui .stat-deleted { background: linear-gradient(135deg, var(--card-rose), var(--surface)); }
+    .app-ui .stat-closed { background: linear-gradient(135deg, var(--card-violet), var(--surface)); }
+    .app-ui .stat-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--tint); }
     .app-ui .role-chip { background: var(--gold-tint); color: var(--accent); border-color: var(--stroke); }
     .app-ui .status-neutral, .app-ui .status-closed { background: var(--surface-strong); color: var(--soft); }
     .app-ui .status-pending, .app-ui .status-reviewing { background: #fff4d8; color: #805810; border-color: #ecd393; }
@@ -235,7 +258,7 @@ body.app-ui.dark {
         min-height: 218px;
         padding: 24px;
         gap: 12px;
-        background: var(--surface);
+        background: linear-gradient(145deg, var(--card-green), var(--surface));
         border: 1px solid var(--stroke);
         border-top: 3px solid var(--service);
         border-radius: var(--card-radius);
@@ -249,6 +272,10 @@ body.app-ui.dark {
     .app-ui.portal-page .app-card[data-id=mony] { --service: #a0782d; --service-tint: #faf4e6; }
     .app-ui.portal-page .app-card[data-id=asset] { --service: #287f8b; --service-tint: #eaf5f7; }
     .app-ui.portal-page .app-card[data-id=support] { --service: #8c5b93; --service-tint: #f6eff8; }
+    .app-ui.portal-page .app-card[data-id=hr] { background: linear-gradient(145deg, var(--card-blue), var(--surface)); }
+    .app-ui.portal-page .app-card[data-id=mony] { background: linear-gradient(145deg, var(--card-gold), var(--surface)); }
+    .app-ui.portal-page .app-card[data-id=asset] { background: linear-gradient(145deg, var(--card-green), var(--surface)); }
+    .app-ui.portal-page .app-card[data-id=support] { background: linear-gradient(145deg, var(--card-violet), var(--surface)); }
     .app-ui.portal-page .app-card:hover { transform: translateY(-3px); border-color: var(--service); box-shadow: 0 10px 28px rgb(25 50 70 / 9%); }
     .app-ui.portal-page .app-card h3 { order: 1; text-align: start; margin: 0; min-height: 0; font-size: 1rem; }
     .app-ui.portal-page .app-card .service-description { order: 2; margin: 0; color: var(--soft); font-size: .78rem; line-height: 1.9; }
@@ -290,6 +317,13 @@ body.app-ui.dark {
     .app-ui .report-start-card:first-child { background: #193b4c; border-color: #193b4c; color: #fff; }
     .app-ui .report-start-card .eyebrow { color: var(--accent); }
     .app-ui .report-start-card:first-child .eyebrow { color: #e2bf75; }
+    .app-ui .report-start-card:not(:first-child) { background: linear-gradient(145deg, var(--card-green), var(--surface)); }
+    .app-ui .program-main article.border { border-top: 3px solid var(--primary); background: linear-gradient(145deg, var(--card-green), var(--surface)); }
+    .app-ui .program-main article.border:nth-child(3n + 2) { border-top-color: var(--accent); background: linear-gradient(145deg, var(--card-gold), var(--surface)); }
+    .app-ui .program-main article.border:nth-child(3n + 3) { border-top-color: #3d73a3; background: linear-gradient(145deg, var(--card-blue), var(--surface)); }
+    .app-ui .control-card { border-top: 3px solid var(--primary); background: linear-gradient(145deg, var(--card-green), var(--surface) 60%); }
+    .app-ui .control-card[data-workflow=source], .app-ui .control-card[data-workflow=charts] { border-top-color: #3d73a3; background: linear-gradient(145deg, var(--card-blue), var(--surface) 60%); }
+    .app-ui .control-card[data-workflow=design], .app-ui .control-card[data-workflow=review] { border-top-color: var(--accent); background: linear-gradient(145deg, var(--card-gold), var(--surface) 60%); }
     .app-ui .builder-intro, .app-ui .quality-overview { background: var(--tint); border-color: var(--stroke); color: var(--ink); }
     .app-ui .builder-intro p, .app-ui .report-stat-grid span, .app-ui .quality-item p { color: var(--soft); }
     .app-ui .workflow-nav { background: var(--surface-strong); }
@@ -323,6 +357,9 @@ body.app-ui.dark {
     .app-ui.followup-page .toolbar form > div { flex: 1 1 180px; }
     .app-ui.followup-page .toolbar input { width: 100%; }
     .app-ui.followup-page .meta { gap: 12px 24px; }
+    .app-ui.followup-page .card { border-top: 3px solid var(--primary); background: linear-gradient(145deg, var(--card-green), var(--surface) 55%); }
+    .app-ui.followup-page .card:nth-of-type(3n + 2) { border-top-color: var(--accent); background: linear-gradient(145deg, var(--card-gold), var(--surface) 55%); }
+    .app-ui.followup-page .card:nth-of-type(3n + 3) { border-top-color: #3d73a3; background: linear-gradient(145deg, var(--card-blue), var(--surface) 55%); }
 }
 
 @media screen and (max-width: 1100px) {

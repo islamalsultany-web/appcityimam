@@ -2,6 +2,7 @@
     'use strict';
     const config = JSON.parse(document.getElementById('report-builder-config').textContent);
     const $ = id => document.getElementById(id);
+    const dateText = value => window.AppDates?.formatDisplay(value) ?? value;
     const section = (title, columns = []) => ({title, body: '', enabled: true, columns, rows: []});
     const state = config.report ? {
         title: config.report.title, division: config.report.division, unit: config.report.unit || '', frequency: config.report.frequency,
@@ -44,8 +45,13 @@
         options.value = state.unit || '';
     }
     function syncFields() {
-        ['title', 'division', 'unit', 'frequency', 'starts_on', 'ends_on'].forEach(key => $('field-' + key).value = state[key]);
-        contentFields.forEach(key => $('field-' + key).value = state.content[key] ?? '');
+        const updateField = (key, value) => {
+            const field = $('field-' + key);
+            if (['starts_on', 'ends_on', 'prepared_on'].includes(key) && window.AppDates) window.AppDates.setValue(field, value);
+            else field.value = value;
+        };
+        ['title', 'division', 'unit', 'frequency', 'starts_on', 'ends_on'].forEach(key => updateField(key, state[key]));
+        contentFields.forEach(key => updateField(key, state.content[key] ?? ''));
         syncUnitOptions();
         document.querySelectorAll('[data-theme]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.theme === state.content.theme)));
     }
@@ -154,11 +160,11 @@
         const identity = node('div', undefined, 'paper-identity');
         identity.append(node('p', 'العتبة الحسينية المقدسة'), node('h2', 'مدينة الإمام الحسين (عليه السلام) للزائرين'), node('p', `الشعبة / الوحدة: ${[state.division, state.unit].filter(Boolean).join(' / ') || '……………………'}`));
         const meta = node('div', undefined, 'paper-meta');
-        const preparedOn = node('bdi', c.prepared_on || '……………………');
+        const preparedOn = node('bdi', dateText(c.prepared_on) || '……………………');
         const date = node('p', 'التاريخ: '); date.append(preparedOn);
         meta.append(node('p', `العدد: ${c.number || '…………'}`), date);
         header.append(identity, logo, meta); paper.append(header);
-        paper.append(node('p', 'إلى / السيد مدير مدينة الإمام الحسين (عليه السلام) للزائرين المحترم'), node('h1', `م / ${state.title}`, 'paper-title'), node('p', `الفترة المشمولة بالتقرير: من ${state.starts_on} إلى ${state.ends_on}`), node('p', 'تحية طيبة…'), node('p', `نرفع إلى جنابكم تقرير أعمال ${state.division || '[اسم الشعبة أو الوحدة]'} للفترة أعلاه، متضمنًا الأعمال المنجزة والأعمال قيد المتابعة والمعوقات والإجراءات المتخذة بشأنها، وكما يأتي.`));
+        paper.append(node('p', 'إلى / السيد مدير مدينة الإمام الحسين (عليه السلام) للزائرين المحترم'), node('h1', `م / ${state.title}`, 'paper-title'), node('p', `الفترة المشمولة بالتقرير: من ${dateText(state.starts_on)} إلى ${dateText(state.ends_on)}`), node('p', 'تحية طيبة…'), node('p', `نرفع إلى جنابكم تقرير أعمال ${state.division || '[اسم الشعبة أو الوحدة]'} للفترة أعلاه، متضمنًا الأعمال المنجزة والأعمال قيد المتابعة والمعوقات والإجراءات المتخذة بشأنها، وكما يأتي.`));
         if (c.metrics.length) {
             const metrics = node('div', undefined, 'paper-metrics');
             c.metrics.forEach(m => { const box = node('div', undefined, 'paper-metric'); box.append(node('strong', Number(m.value || 0).toLocaleString('ar-IQ')), node('span', `${m.label} ${m.unit ? `(${m.unit})` : ''}`)); metrics.append(box); }); paper.append(metrics);
@@ -190,7 +196,7 @@
             block.append(node('h3', s.title)); if (s.body) block.append(node('p', s.body));
             if (s.columns.length) {
                 const table = node('table'), head = node('thead'), tr = node('tr'); tr.append(node('th', 'ت')); s.columns.forEach(col => tr.append(node('th', col))); head.append(tr); table.append(head);
-                const body = node('tbody'); (forPrint ? s.rows : s.rows.slice(0, 100)).forEach((row, index) => { const line = node('tr'); line.append(node('td', String(index + 1))); s.columns.forEach((_, i) => line.append(node('td', row[i] || '—'))); body.append(line); }); table.append(body); block.append(table);
+                const body = node('tbody'); (forPrint ? s.rows : s.rows.slice(0, 100)).forEach((row, index) => { const line = node('tr'); line.append(node('td', String(index + 1))); s.columns.forEach((_, i) => line.append(node('td', row[i] == null || row[i] === '' ? '—' : dateText(row[i])))); body.append(line); }); table.append(body); block.append(table);
                 if (!forPrint && s.rows.length > 100) block.append(node('p', 'تظهر أول 100 من '+s.rows.length+' صفًا في المعاينة. جميع الصفوف محفوظة وتظهر عند الطباعة وتنزيل النص؛ استخدم محرر الجدول لتصفحها.', 'hint'));
             } paper.append(block);
         });
@@ -508,10 +514,10 @@
     $('review-save').addEventListener('click', () => $('save-report').click());
     $('review-print').addEventListener('click', () => $('print-report').click());
     $('download-report-text').addEventListener('click', () => {
-        const lines = [state.title, `الشعبة / الوحدة: ${state.division}`, `الفترة: ${state.starts_on} — ${state.ends_on}`, `إعداد: ${state.content.author}`, ''];
+        const lines = [state.title, `الشعبة / الوحدة: ${state.division}`, `الفترة: ${dateText(state.starts_on)} — ${dateText(state.ends_on)}`, `إعداد: ${state.content.author}`, ''];
         state.content.metrics.forEach(m => lines.push(`${m.label}: ${m.value} ${m.unit || ''}`));
         state.content.charts.forEach(item => { lines.push('', item.title); item.labels.forEach((label, i) => lines.push(`${label}: ${item.values[i]} ${item.unit}`)); });
-        state.content.sections.filter(s => s.enabled).forEach(s => { lines.push('', s.title, s.body || ''); if (s.columns.length) { lines.push(s.columns.join('\t')); s.rows.forEach(row => lines.push(row.map(v => v ?? '').join('\t'))); } });
+        state.content.sections.filter(s => s.enabled).forEach(s => { lines.push('', s.title, s.body || ''); if (s.columns.length) { lines.push(s.columns.join('\t')); s.rows.forEach(row => lines.push(row.map(v => dateText(v) ?? '').join('\t'))); } });
         if (state.content.attachments) lines.push('', 'المرفقات: ' + state.content.attachments);
         const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], {type: 'text/plain;charset=utf-8'}));
         const link = node('a'); link.href = url; link.download = 'official-report-review.txt'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

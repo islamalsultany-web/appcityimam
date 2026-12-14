@@ -143,7 +143,7 @@
                         <td>{{ $inquiry->title }}</td>
                         <td>{{ $typeLabels[$inquiry->inquiry_type] ?? $inquiry->inquiry_type }}</td>
                         <td><span class="role-chip {{ $inquiry->reviewStatusBadgeClass() }}">{{ $inquiry->reviewStatusLabel() }}</span></td>
-                        <td>{{ $inquiry->responded_at?->format('Y-m-d H:i') ?? '-' }}</td>
+                        <td>{{ $inquiry->responded_at?->format('d/m/Y H:i') ?? '-' }}</td>
                         <td>
                             <a class="btn primary" href="{{ route('reviewer.inquiries.show', $inquiry) }}">تدقيق</a>
                         </td>

@@ -17,6 +17,9 @@ class ThemeAssetRenderingTest extends TestCase
         $this->get(route('login.form'))
             ->assertOk()
             ->assertSee(asset('css/app-theme.css'), false)
-            ->assertSee(asset('js/app-theme.js'), false);
+            ->assertSee(asset('js/app-theme.js'), false)
+            ->assertSee(asset('vendor/flatpickr/flatpickr.min.css'), false)
+            ->assertSee(asset('vendor/flatpickr/flatpickr.min.js'), false)
+            ->assertSee(asset('js/app-dates.js'), false);
     }
 }

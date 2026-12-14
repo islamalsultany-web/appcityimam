@@ -60,7 +60,7 @@
                     <td>{{ $typeLabels[$inquiry->inquiry_type] ?? $inquiry->inquiry_type }}</td>
                     <td>{{ $priorityLabels[$inquiry->priority] ?? $inquiry->priority }}</td>
                     <td>{{ $statusLabels[$inquiry->status] ?? $inquiry->status }}</td>
-                    <td>{{ $inquiry->created_at?->format('Y-m-d H:i') }}</td>
+                    <td>{{ $inquiry->created_at?->format('d/m/Y H:i') }}</td>
                 </tr>
             @empty
                 <tr>

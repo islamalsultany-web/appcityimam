@@ -44,7 +44,7 @@
         <div class="box"><strong>الأولوية:</strong> {{ $priorityLabels[$inquiry->priority] ?? $inquiry->priority }}</div>
         <div class="box"><strong>نوع الاستفسار:</strong> {{ $typeLabels[$inquiry->inquiry_type] ?? $inquiry->inquiry_type }}</div>
         <div class="box"><strong>المجيب:</strong> {{ $inquiry->responder?->username ?? '-' }}</div>
-        <div class="box"><strong>تاريخ الرد:</strong> {{ $inquiry->responded_at?->format('Y-m-d H:i') ?? '-' }}</div>
+        <div class="box"><strong>تاريخ الرد:</strong> {{ $inquiry->responded_at?->format('d/m/Y H:i') ?? '-' }}</div>
         <div class="box"><strong>حالة التدقيق:</strong> {{ $inquiry->reviewStatusLabel() }}</div>
         <div class="box full"><strong>العنوان:</strong> {{ $inquiry->title }}</div>
         <div class="box full"><strong>نص الاستفسار:</strong><br>{{ $inquiry->body }}</div>

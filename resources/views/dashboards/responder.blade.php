@@ -254,7 +254,7 @@
                         <td class="col-review">
                             <span class="role-chip {{ $inquiry->reviewStatusBadgeClass() }}">{{ $inquiry->reviewStatusLabel() }}</span>
                         </td>
-                        <td class="col-date">{{ $inquiry->created_at?->format('Y-m-d H:i') }}</td>
+                        <td class="col-date">{{ $inquiry->created_at?->format('d/m/Y H:i') }}</td>
                         <td class="col-actions">
                             <div class="actions">
                                 <a class="btn primary" href="{{ route('responder.inquiries.show', $inquiry) }}">إجابة</a>
