@@ -26,6 +26,7 @@
     h2 { margin: 0 0 10px; font-size: 1.15rem; }
     .table-wrap { overflow-x: auto; }
 </style>
+<link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
 </head>
 <body>
 <div class="page">

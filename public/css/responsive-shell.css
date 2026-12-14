@@ -1,0 +1,152 @@
+/* Tailwind UI application shell, adapted for the existing pages.
+   Mobile first: stacked header, full-width actions, scrollable tables. */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+.table-wrap,
+.table-responsive,
+.page .card,
+.program-main {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 820px) {
+    .shell,
+    .page,
+    .program-main > main {
+        padding-inline: 12px;
+    }
+
+    .shell-grid,
+    .layout,
+    .form-grid,
+    .list-grid,
+    .stats,
+    .search-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .sidebar,
+    .program-sidebar {
+        position: static;
+        width: 100%;
+    }
+
+    .program-shell {
+        display: block;
+    }
+
+    .program-sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .topbar,
+    .page > h1,
+    .card-head,
+    .toolbar form,
+    .top-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .topbar {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .topbar-nav,
+    .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .btn,
+    .topbar-nav a,
+    .topbar-nav button,
+    .top-actions button,
+    .top-actions a,
+    .toolbar button,
+    .page button,
+    .back {
+        min-height: 44px;
+        width: auto;
+    }
+
+    .topbar-nav form,
+    .top-actions form {
+        display: flex;
+        flex: 1 1 140px;
+    }
+
+    .topbar-nav form button,
+    .top-actions form button {
+        width: 100%;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sidebar-link,
+    .program-sidebar nav a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .app-card,
+    .card,
+    .stat {
+        width: 100%;
+    }
+
+    .layout {
+        display: block;
+        padding: 8px;
+    }
+
+    .side {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    table {
+        min-width: 36rem;
+    }
+
+    .title-wrap {
+        max-width: 46vw;
+    }
+}

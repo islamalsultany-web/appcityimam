@@ -686,6 +686,7 @@ body {
     }
 }
 </style>
+<link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
 </head>
 <body>
 

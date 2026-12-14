@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\AppAuth;
+use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
@@ -14,6 +15,7 @@ class ExternalFollowupController extends Controller
     {
         return $this->show(
             $request,
+            'finance',
             'الخدمات المالية',
             'بيانات المتابعة تُجلب من نظام الإدارة المالية.',
             (string) config('portal.finance_api_url'),
@@ -26,6 +28,7 @@ class ExternalFollowupController extends Controller
     {
         return $this->show(
             $request,
+            'assets',
             'إدارة الموجودات الثابتة',
             'بيانات المتابعة تُجلب من نظام الموجودات الثابتة.',
             (string) config('portal.assets_api_url'),
@@ -34,7 +37,7 @@ class ExternalFollowupController extends Controller
         );
     }
 
-    private function show(Request $request, string $title, string $subtitle, string $baseUrl, string $token, string $missingNumber): View
+    private function show(Request $request, string $system, string $title, string $subtitle, string $baseUrl, string $token, string $missingNumber): View
     {
         $user = AppAuth::user($request);
         $canSearch = $user && ($user->role === 'admin' || $user->hasRole('admin'));
@@ -73,6 +76,12 @@ class ExternalFollowupController extends Controller
                 $error = 'تعذر الاتصال بالنظام.';
             }
         }
+
+        AuditLogger::security($request, 'portal.followup.view', [
+            'system' => $system,
+            'query' => $queryText,
+            'outcome' => $error ? 'failed' : 'ok',
+        ]);
 
         return view('external.followup', [
             'title' => $title,

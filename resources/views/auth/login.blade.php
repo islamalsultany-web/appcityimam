@@ -151,6 +151,7 @@
             outline-offset: 2px;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
 </head>
 <body>
     <div class="card">

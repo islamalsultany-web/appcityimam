@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\AppAuth;
+use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
@@ -50,6 +51,12 @@ class HrFollowupController extends Controller
                 $error = 'تعذر الاتصال بنظام الموارد البشرية.';
             }
         }
+
+        AuditLogger::security($request, 'portal.followup.view', [
+            'system' => 'hr',
+            'query' => $queryText,
+            'outcome' => $error ? 'failed' : 'ok',
+        ]);
 
         return view('hr.followup', [
             'canSearch' => $canSearch,

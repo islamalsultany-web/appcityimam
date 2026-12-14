@@ -78,6 +78,15 @@ class AuditLogger
                 'تسجيل خروج من الحساب «%s».',
                 (string) ($meta['username'] ?? 'غير معروف')
             ),
+            'auth.two_factor.enabled' => 'تفعيل المصادقة الثنائية لحساب مدير النظام.',
+            'auth.two_factor.failed' => 'فشل التحقق من رمز المصادقة الثنائية.',
+            'auth.two_factor.passed' => 'نجاح التحقق من رمز المصادقة الثنائية.',
+            'portal.followup.view' => sprintf(
+                'عرض متابعة المنتسب من نظام %s للمعرف «%s» (النتيجة: %s).',
+                self::followupSystemLabel(isset($meta['system']) ? (string) $meta['system'] : null),
+                (string) ($meta['query'] ?? '—'),
+                ($meta['outcome'] ?? '') === 'ok' ? 'نجاح' : 'تعذر'
+            ),
             'auth.logout.home' => sprintf(
                 'تسجيل خروج من البوابة للحساب «%s».',
                 (string) ($meta['username'] ?? 'غير معروف')
@@ -172,6 +181,16 @@ class AuditLogger
         }
 
         return AppUser::ROLE_LABELS[$role] ?? $role;
+    }
+
+    private static function followupSystemLabel(?string $system): string
+    {
+        return match ($system) {
+            'hr' => 'الخدمات الإدارية',
+            'finance' => 'الخدمات المالية',
+            'assets' => 'الموجودات الثابتة',
+            default => 'غير محدد',
+        };
     }
 
     /**

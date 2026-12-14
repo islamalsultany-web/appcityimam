@@ -7,6 +7,7 @@
     <title>@yield('title', 'برنامج التقارير الرسمية') — مدينة الإمام الحسين للزائرين</title>
     <link rel="stylesheet" href="{{ asset('css/cairo-font.css') }}">
     <link rel="stylesheet" href="{{ asset('css/report-program.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
     @stack('head')
 </head>
 <body>
