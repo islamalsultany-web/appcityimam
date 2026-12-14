@@ -747,7 +747,7 @@ body {
         </div>
 
         <div class="side-card weather" data-weather-url="{{ route('portal.weather', [], false) }}" aria-busy="true">
-            <div class="weather-heading"><span id="weatherCity">{{ config('weather.city') }}</span><span class="weather-icon" id="weatherIcon" aria-hidden="true">🌡️</span></div>
+            <div class="weather-heading"><span id="weatherCity">{{ \App\Services\WeahunterWeather::cityName() }}</span><span class="weather-icon" id="weatherIcon" aria-hidden="true">🌡️</span></div>
             <strong id="tempNow">—°م</strong>
             <div id="weatherCondition">طقس اليوم</div>
             <div id="tempRange">العظمى — · الصغرى —</div>
@@ -1106,6 +1106,6 @@ document.querySelectorAll('img[data-hide-on-error]').forEach(function (img) {
     img.addEventListener('error', function () { img.hidden = true; });
 });
 </script>
-<script src="{{ asset('js/portal-weather.js') }}?v=20261214-1" defer></script>
+<script src="{{ asset('js/portal-weather.js') }}?v=20261214-2" defer></script>
 </body>
 </html>

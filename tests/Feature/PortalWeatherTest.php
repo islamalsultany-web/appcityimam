@@ -89,6 +89,27 @@ class PortalWeatherTest extends TestCase
         Http::assertSentCount(4);
     }
 
+    public function test_corrupted_city_names_are_replaced_and_cached_readings_use_the_current_name(): void
+    {
+        foreach (['??????', 'كرب�لاء', '', "\xFF"] as $city) {
+            config(['weather.city' => $city]);
+            $this->assertSame('كربلاء', WeahunterWeather::cityName());
+        }
+
+        $this->fakeWeather();
+        $weather = app(WeahunterWeather::class);
+        $this->assertSame('كربلاء', $weather->get()['city']);
+
+        config(['weather.city' => '  النجف  ']);
+        $this->assertSame('النجف', $weather->get()['city']);
+        Http::assertSentCount(2);
+
+        config(['weather.city' => '??????']);
+        $this->signIn();
+        $this->get(route('home'))->assertOk()->assertSee('<span id="weatherCity">كربلاء</span>', false);
+        $this->getJson(route('portal.weather'))->assertOk()->assertJsonPath('city', 'كربلاء');
+    }
+
     public function test_provider_failure_keeps_the_last_good_weather_and_throttles_retries(): void
     {
         $available = true;

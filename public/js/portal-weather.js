@@ -7,10 +7,13 @@
     let inFlight = null, timer = null, hasWeather = false;
     const number = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
     const temperature = value => number(value) === null ? '—' : `${Math.round(value)}°م`;
+    const cityName = value => typeof value === 'string' && /\p{L}/u.test(value) && !/[?؟\uFFFD]/u.test(value) ? value.trim() : null;
+    const cityLabel = byId('weatherCity');
+    cityLabel.textContent = cityName(cityLabel.textContent) || '\u0643\u0631\u0628\u0644\u0627\u0621';
 
     function render(data) {
         if (data.available !== true || number(data.temperature) === null) throw new Error('Invalid weather response.');
-        byId('weatherCity').textContent = data.city;
+        cityLabel.textContent = cityName(data.city) || cityLabel.textContent;
         byId('tempNow').textContent = temperature(data.temperature);
         byId('tempRange').textContent = `العظمى ${temperature(data.maximum)} · الصغرى ${temperature(data.minimum)}`;
         byId('weatherIcon').textContent = data.condition?.icon || '🌡️';

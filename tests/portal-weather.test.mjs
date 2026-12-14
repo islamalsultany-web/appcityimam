@@ -78,3 +78,15 @@ test('provider text is rendered as text and cannot insert HTML', async t => {
     assert.equal(document.querySelector('img,script'), null);
     assert.match(document.getElementById('weatherCondition').textContent, /<img/);
 });
+
+test('corrupted city names cannot replace the readable label, including cached responses', async t => {
+    const broken = snapshot(); broken.city = '??????';
+    const custom = snapshot(); custom.city = 'النجف';
+    const corrupted = snapshot(); corrupted.city = 'كرب�لاء';
+    const {window, document} = await page(t, [broken, custom, corrupted]);
+    assert.equal(document.getElementById('weatherCity').textContent, 'كربلاء');
+    await window.PortalWeather.refresh();
+    assert.equal(document.getElementById('weatherCity').textContent, 'النجف');
+    await window.PortalWeather.refresh();
+    assert.equal(document.getElementById('weatherCity').textContent, 'النجف');
+});

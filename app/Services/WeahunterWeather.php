@@ -13,6 +13,23 @@ class WeahunterWeather
 {
     private const BASE_URL = 'https://global-api.weahunter.com';
 
+    public static function cityName(): string
+    {
+        $city = trim((string) config('weather.city'));
+        if (preg_match('/\p{L}/u', $city) !== 1 || preg_match('/[?؟\x{FFFD}]/u', $city) !== 0) {
+            // Unicode escapes survive transfers that accidentally change file encoding.
+            return "\u{0643}\u{0631}\u{0628}\u{0644}\u{0627}\u{0621}";
+        }
+
+        return $city;
+    }
+
+    private function present(array $snapshot, bool $stale): array
+    {
+        // Location labels come from current settings, including for older cached data.
+        return array_replace($snapshot, ['city' => self::cityName(), 'stale' => $stale]);
+    }
+
     public function get(): ?array
     {
         $token = (string) config('weather.token');
@@ -27,11 +44,11 @@ class WeahunterWeather
         $key = 'weather:weahunter:v1:'.hash('sha256', "$token|$longitude|$latitude|$today");
         $fresh = Cache::get($key.':fresh');
         if (is_array($fresh)) {
-            return $fresh + ['stale' => false];
+            return $this->present($fresh, false);
         }
 
         $previous = Cache::get($key.':previous');
-        $fallback = is_array($previous) ? $previous + ['stale' => true] : null;
+        $fallback = is_array($previous) ? $this->present($previous, true) : null;
         if (Cache::has($key.':retry')) {
             return $fallback;
         }
@@ -45,7 +62,7 @@ class WeahunterWeather
             // A concurrent request may have completed while we acquired the lock.
             $fresh = Cache::get($key.':fresh');
             if (is_array($fresh)) {
-                return $fresh + ['stale' => false];
+                return $this->present($fresh, false);
             }
 
             $query = ['location' => "$longitude,$latitude", 'token' => $token];
@@ -85,7 +102,6 @@ class WeahunterWeather
 
             $wind = $this->number($current['ws'] ?? null, 0, 150);
             $snapshot = [
-                'city' => (string) config('weather.city'),
                 'temperature' => $temperature,
                 'feels_like' => $this->number($current['real_tem'] ?? null, -120, 90),
                 'humidity' => $this->number($current['rh'] ?? null, 0, 100),
@@ -104,7 +120,7 @@ class WeahunterWeather
             Cache::put($key.':previous', $snapshot, 10800);
             Cache::forget($key.':retry');
 
-            return $snapshot + ['stale' => false];
+            return $this->present($snapshot, false);
         } catch (Throwable) {
             // Do not log request URLs: they contain the provider token.
             Cache::put($key.':retry', true, 60);
