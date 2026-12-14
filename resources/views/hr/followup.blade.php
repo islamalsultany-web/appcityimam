@@ -27,9 +27,11 @@
     h2 { margin: 0 0 10px; font-size: 1.15rem; }
 </style>
 <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
+@include('partials.theme-head')
 </head>
-<body>
-<div class="page">
+<body class="app-ui followup-page">
+@include('partials.workspace-header')
+<main class="page" id="main-content" tabindex="-1">
     <p><a class="back" href="{{ route('home') }}">العودة إلى البوابة</a></p>
     <h1>الخدمات الإدارية</h1>
     <p class="sub">بيانات المتابعة تُجلب من نظام الموارد البشرية.</p>
@@ -109,6 +111,6 @@
             @include('hr.partials.table', ['headers' => ['رقم القطعة', 'المساحة', 'المنطقة', 'الاستحقاق'], 'rows' => collect($report['land_plots'] ?? [])->map(fn ($row) => [$row['plot_number'] ?? '-', $row['plot_area'] ?? '-', $row['region'] ?? '-', $row['eligibility'] ?? '-'])->all()])
         </div>
     @endif
-</div>
+</main>
 </body>
 </html>

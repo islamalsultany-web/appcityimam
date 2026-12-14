@@ -9,13 +9,15 @@
     <link rel="stylesheet" href="{{ asset('css/report-program.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
     @stack('head')
+    @include('partials.theme-head')
 </head>
-<body>
+<body class="app-ui reports-page">
+<a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
 <div class="program-shell">
     <aside class="program-sidebar">
         <a class="program-brand" href="{{ route('home') }}">العتبة الحسينية المقدسة<strong>مدينة الإمام الحسين<br>(عليه السلام) للزائرين</strong></a>
         <div class="program-label">برنامج التقارير الرسمية</div>
-        <nav aria-label="التنقل"><a href="{{ route('official-reports.index') }}">▤ التقارير</a><a href="{{ route('official-reports.create') }}">＋ إنشاء تقرير</a><a href="{{ route('home') }}">← بوابة البرامج</a></nav>
+        <nav aria-label="التنقل"><a class="{{ request()->routeIs('official-reports.index') ? 'active' : '' }}" href="{{ route('official-reports.index') }}">▤ التقارير</a><a class="{{ request()->routeIs('official-reports.create') ? 'active' : '' }}" href="{{ route('official-reports.create') }}">＋ إنشاء تقرير</a><a href="{{ route('home') }}">← بوابة البرامج</a></nav>
         <div class="program-user">
             @include('report-organization.navigation')
             @if($reportUser = \App\Support\AppAuth::user(request()))
@@ -27,7 +29,9 @@
             @endif
         </div>
     </aside>
-    <div class="program-main"><main>
+    <div class="program-main">
+    <header class="workspace-bar"><a href="{{ route('home') }}">بوابة البرامج / التقارير الرسمية</a>@include('partials.theme-toggle')</header>
+    <main id="main-content" tabindex="-1">
         @if(session('status'))<p class="program-notice" role="status">{{ session('status') }}</p>@endif
         @yield('content')
     </main></div>

@@ -478,8 +478,10 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
+    @include('partials.theme-head')
 </head>
-<body>
+<body class="app-ui management-page">
+    <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     @php
         $currentRole = session('auth_app_role');
         $authUserId = (int) session('auth_app_user_id');
@@ -545,6 +547,7 @@
             </div>
         </a>
         <div class="topbar-nav">
+            @include('partials.theme-toggle')
             @if (! request()->routeIs('dashboard.asker'))
                 <a class="btn" href="/">الرئيسية</a>
             @endif
@@ -616,7 +619,7 @@
             </aside>
         @endif
 
-        <div class="card">
+        <main class="card" id="main-content" tabindex="-1">
             <div class="card-head">
                 <h1>@yield('page-title', 'إدارة المستخدمين')</h1>
                 <div class="actions">
@@ -640,7 +643,7 @@
 
                 @yield('content')
             </div>
-        </div>
+        </main>
     </div>
     <script nonce="{{ $cspNonce }}">
         document.querySelectorAll('img[data-hide-on-error]').forEach(function (img) {

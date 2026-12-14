@@ -152,11 +152,15 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
+    @include('partials.theme-head')
 </head>
-<body>
+<body class="app-ui login-page">
+    @include('partials.workspace-header')
+    <main class="login-main" id="main-content" tabindex="-1">
     <div class="card">
         <div class="head">
             <h1>تسجيل الدخول</h1>
+            <p>مرحبًا بك في بوابة المنتسب الرقمية</p>
         </div>
 
         <form method="POST" action="{{ route('login.submit') }}">
@@ -185,6 +189,7 @@
         </form>
     </div>
 
+    </main>
     <script nonce="{{ $cspNonce }}">
         (function () {
             var input = document.getElementById('password');

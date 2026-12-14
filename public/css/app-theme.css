@@ -1,0 +1,391 @@
+/* Shared UI tokens. Document previews keep their own saved report identity. */
+body.app-ui {
+    --canvas: #f3f6f8;
+    --surface: #ffffff;
+    --surface-strong: #eef4f5;
+    --ink: #193246;
+    --soft: #607585;
+    --primary: #126b60;
+    --primary-dark: #0c5149;
+    --accent: #946b24;
+    --accent-2: #b33e4b;
+    --stroke: #dbe5e9;
+    --success: #157052;
+    --danger: #b33e4b;
+    --tint: #eaf5f1;
+    --gold-tint: #faf4e6;
+    --card-radius: 16px;
+    --shadow: 0 4px 20px rgb(25 50 70 / 5%);
+    --focus-ring: 0 0 0 3px rgb(18 107 96 / 18%);
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    line-height: 1.8;
+    color: var(--ink);
+}
+
+body.app-ui.dark {
+    --canvas: #101e2a;
+    --surface: #192b39;
+    --surface-strong: #213847;
+    --ink: #e6eff3;
+    --soft: #a9bdc9;
+    --primary: #80d2bb;
+    --primary-dark: #a5e3d1;
+    --accent: #e2bf75;
+    --accent-2: #f3a5ab;
+    --danger: #f3a5ab;
+    --success: #8cd5b5;
+    --stroke: #34505f;
+    --tint: #203f3c;
+    --gold-tint: #3c3526;
+    --shadow: 0 4px 20px rgb(0 0 0 / 12%);
+    --focus-ring: 0 0 0 3px rgb(128 210 187 / 24%);
+    color-scheme: dark;
+}
+
+.app-ui *, .app-ui *::before, .app-ui *::after { box-sizing: border-box; }
+.app-ui :where(button, input, select, textarea) { font: inherit; }
+.app-ui :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+.app-ui [hidden] { display: none !important; }
+.app-ui .skip-link {
+    position: fixed;
+    inset-block-start: 8px;
+    inset-inline-start: 16px;
+    z-index: 1000;
+    transform: translateY(-160%);
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--primary);
+}
+.app-ui .skip-link:focus { transform: translateY(0); }
+
+/* Screen styles do not change exported reports or their custom palettes. */
+@media screen {
+    body.app-ui {
+        background: var(--canvas);
+        background-image: radial-gradient(ellipse at 90% 0%, rgb(18 107 96 / 5%), transparent 50%);
+        background-attachment: fixed;
+    }
+
+    .app-ui .topbar {
+        min-height: 86px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px clamp(16px, 3vw, 40px);
+        background: var(--surface);
+        border: 0;
+        border-block-start: 4px solid var(--primary);
+        border-block-end: 1px solid var(--stroke);
+        color: var(--ink);
+        box-shadow: 0 2px 10px rgb(25 50 70 / 3%);
+    }
+    .app-ui .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
+    .app-ui .logo-wrap { width: 84px; height: 48px; flex: 0 0 auto; }
+    .app-ui .title-wrap { width: clamp(140px, 18vw, 240px); height: 42px; flex: 0 1 auto; }
+    .app-ui .logo-image, .app-ui .title-image { width: 100%; height: 100%; object-fit: contain; }
+    .app-ui.dark :is(.logo-wrap, .title-wrap) { background: #fff; border-radius: 6px; }
+    .app-ui .topbar-nav, .app-ui .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .app-ui .topbar-nav form, .app-ui .top-actions form { margin: 0; }
+
+    .app-ui .shell, .app-ui .page, .app-ui .layout {
+        width: 100%;
+        max-width: 1440px;
+        margin-inline: auto;
+        padding: 28px clamp(16px, 3vw, 40px) 48px;
+        gap: 24px;
+    }
+    .app-ui .shell-grid { grid-template-columns: 236px minmax(0, 1fr); }
+    .app-ui .shell > *, .app-ui .layout > *, .app-ui .form-grid > *, .app-ui .field { min-width: 0; }
+    .app-ui .sidebar, .app-ui .card, .app-ui .side-card, .app-ui .toolbar,
+    .app-ui .stat, .app-ui .stat-card, .app-ui .control-card, .app-ui .report-filters,
+    .app-ui .report-stat-grid > div, .app-ui .program-main article.border {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--stroke);
+        border-radius: var(--card-radius);
+        box-shadow: var(--shadow);
+    }
+    .app-ui .sidebar { padding: 16px; top: 24px; }
+    .app-ui .sidebar-title { padding: 4px 8px 14px; margin: 0 0 12px; border-bottom: 1px solid var(--stroke); background: none; color: var(--ink); font-size: .95rem; }
+    .app-ui .sidebar-section-title { color: var(--soft); margin: 16px 8px 6px; font-size: .75rem; }
+    .app-ui .sidebar-menu { gap: 6px; }
+    .app-ui .sidebar-link { border: 1px solid transparent; background: transparent; color: var(--soft); padding: 10px 12px; border-radius: 10px; font-size: .85rem; text-decoration: none; }
+    .app-ui .sidebar-link:hover { background: var(--surface-strong); color: var(--ink); transform: none; }
+    .app-ui .sidebar-link.active { background: var(--tint); color: var(--primary); border-color: var(--stroke); box-shadow: inset -3px 0 var(--primary); font-weight: 800; }
+    .app-ui .sidebar-logout-btn { color: var(--danger); }
+    .app-ui .card { overflow: hidden; }
+    .app-ui .card-head, .app-ui .login-page-head {
+        padding: 22px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--stroke);
+        gap: 16px;
+    }
+    .app-ui .card-head h1 { font-size: clamp(1.15rem, 2vw, 1.5rem); color: var(--ink); font-weight: 800; }
+    .app-ui .card-body { padding: 24px; }
+    .app-ui .actions { gap: 8px; align-items: center; }
+    .app-ui .field label, .app-ui .toolbar label, .app-ui .report-filters label, .app-ui .control-card label { color: var(--ink); font-weight: 600; font-size: .85rem; }
+    .app-ui .form-grid, .app-ui .list-grid { gap: 18px; }
+    .app-ui .list-grid li, .app-ui .module-box, .app-ui .column-picker { background: var(--surface-strong); border-color: var(--stroke); color: var(--ink); }
+    .app-ui .module-title { color: var(--ink); }
+
+    .app-ui .btn, .app-ui .topbar-nav a, .app-ui .topbar-nav button,
+    .app-ui .top-actions button, .app-ui .top-actions .portal-action-btn,
+    .app-ui .back, .app-ui .report-preview-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 42px;
+        padding: 8px 14px;
+        border: 1px solid var(--stroke);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 700;
+        line-height: 1.7;
+        cursor: pointer;
+        transition: background .15s, border-color .15s, box-shadow .15s;
+    }
+    .app-ui .btn:hover, .app-ui .topbar-nav :is(a, button):hover,
+    .app-ui .top-actions :is(a, button):hover, .app-ui .back:hover {
+        background: var(--surface-strong); border-color: var(--primary); transform: none; box-shadow: none;
+    }
+    .app-ui .btn.primary, .app-ui .toolbar button[type=submit], .app-ui .report-filters button,
+    .app-ui .report-print-link, .app-ui a.bg-navy-900, .app-ui.login-page button[type=submit],
+    .app-ui #report-builder button.primary, .app-ui #report-builder .workflow-nav button[aria-current=step] {
+        background: #126b60; border: 1px solid #126b60; color: #fff;
+        border-radius: 10px; min-height: 42px; padding: 8px 18px; font-weight: 700;
+    }
+    .app-ui .btn.primary:hover, .app-ui .toolbar button[type=submit]:hover,
+    .app-ui .report-filters button:hover, .app-ui.login-page button[type=submit]:hover,
+    .app-ui #report-builder button.primary:hover { background: #0c5149; border-color: #0c5149; }
+    .app-ui .btn.warn { color: var(--danger); background: var(--surface); border-color: var(--danger); }
+    .app-ui .btn.warn:hover { background: var(--gold-tint); }
+    .app-ui :is(button, .btn):disabled { opacity: .5; cursor: not-allowed; }
+    .app-ui .field :is(input, select, textarea), .app-ui .toolbar input,
+    .app-ui .report-filters :is(input, select), .app-ui .control-card :is(input:not([type=checkbox]), select, textarea),
+    .app-ui .search input {
+        background: var(--surface);
+        border: 1px solid var(--stroke);
+        border-radius: 10px;
+        color: var(--ink);
+        min-height: 44px;
+        padding: 10px 12px;
+        font-size: .9rem;
+        line-height: 1.6;
+    }
+    .app-ui :is(input, textarea)::placeholder { color: var(--soft); opacity: 1; }
+    .app-ui .field :is(input, select, textarea):focus, .app-ui .toolbar input:focus,
+    .app-ui .report-filters :is(input, select):focus, .app-ui .search input:focus {
+        border-color: var(--primary); box-shadow: var(--focus-ring); outline: none;
+    }
+    .app-ui :is(input[type=checkbox], input[type=radio]) { accent-color: var(--primary); }
+    .app-ui .muted, .app-ui .hint, .app-ui .sub, .app-ui .text-slate-500 { color: var(--soft); }
+    .app-ui .table-wrap, .app-ui .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--stroke); border-radius: 12px; }
+    .app-ui .table-wrap table, .app-ui .table-responsive table { width: 100%; border-collapse: collapse; }
+    .app-ui .table-wrap :is(th, td), .app-ui .table-responsive :is(th, td) { padding: 12px 14px; border-bottom: 1px solid var(--stroke); text-align: start; font-size: .85rem; }
+    .app-ui .table-wrap th, .app-ui .table-responsive th { background: var(--surface-strong); color: var(--ink); font-weight: 800; }
+    .app-ui .table-wrap tbody tr:nth-child(even) td, .app-ui .table-responsive tbody tr:nth-child(even) td { background: var(--canvas); }
+    .app-ui .table-wrap tbody tr:hover td, .app-ui .table-responsive tbody tr:hover td { background: var(--tint); }
+    .app-ui .table-wrap tr:last-child td { border-bottom: 0; }
+    .app-ui .table-wrap .actions .btn { min-height: 34px; padding: 5px 10px; font-size: .75rem; }
+    .app-ui .pager { padding-block-start: 16px; gap: 8px; }
+    .app-ui .stats-grid, .app-ui .stats, .app-ui .report-stat-grid { gap: 14px; margin-bottom: 22px; }
+    .app-ui .stat, .app-ui .stat-card, .app-ui .report-stat-grid > div { padding: 18px; border-top: 0; border-inline-start: 3px solid var(--primary); }
+    .app-ui .stat-card { gap: 8px; }
+    .app-ui .stat-card strong, .app-ui .stat strong, .app-ui .report-stat-grid strong { color: var(--ink); font-size: 1.6rem; line-height: 1.5; }
+    .app-ui .stat-pending, .app-ui .stat-reviewing, .app-ui .stat:nth-child(3n + 2), .app-ui .report-stat-grid > div:nth-child(2) { border-inline-start-color: var(--accent); }
+    .app-ui .stat-needs, .app-ui .stat-deleted { border-inline-start-color: var(--danger); }
+    .app-ui .stat-progress { border-inline-start-color: #3d80b3; }
+    .app-ui .stat-card.active { outline: 2px solid var(--primary); outline-offset: 2px; background: var(--tint); }
+    .app-ui .role-chip { background: var(--gold-tint); color: var(--accent); border-color: var(--stroke); }
+    .app-ui .status-neutral, .app-ui .status-closed { background: var(--surface-strong); color: var(--soft); }
+    .app-ui .status-pending, .app-ui .status-reviewing { background: #fff4d8; color: #805810; border-color: #ecd393; }
+    .app-ui .status-progress { background: #eaf2fb; color: #245c8c; border-color: #c0d8ee; }
+    .app-ui .status-answered, .app-ui .status-approved { background: #eaf6ee; color: #236943; border-color: #b9dfc9; }
+    .app-ui .status-needs-info, .app-ui .status-returned { background: #fff0f1; color: #a03543; border-color: #ebc1c6; }
+    .app-ui .alert, .app-ui .error, .app-ui .program-notice { border-radius: 12px; padding: 14px 18px; line-height: 1.9; }
+    .app-ui .alert.success, .app-ui .program-notice { color: #236943; background: #eaf6ee; border: 1px solid #b9dfc9; }
+    .app-ui .alert.error, .app-ui .error, .app-ui .alert-danger-box { color: #a03543; background: #fff0f1; border: 1px solid #ebc1c6; }
+    .app-ui .alert-warn { color: #805810; background: #fff4d8; border-color: #ecd393; }
+
+    /* Portal: a clear heading, equal service tiles, and a quiet utility column. */
+    .app-ui.portal-page .layout { grid-template-columns: 232px minmax(0, 1fr); align-items: start; }
+    .app-ui.portal-page .layout.sidebar-collapsed { grid-template-columns: 1fr; }
+    .app-ui.portal-page .main { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; justify-content: stretch; }
+    .app-ui.portal-page .portal-intro { grid-column: 1 / -1; margin-bottom: 6px; padding-block: 8px 12px; }
+    .app-ui.portal-page .section-title { text-align: start; margin: 4px 0 8px; padding: 0; font-size: clamp(1.4rem, 2.5vw, 2rem); color: var(--ink); letter-spacing: 0; }
+    .app-ui.portal-page .section-title::before { display: none; }
+    .app-ui.portal-page .portal-intro p { margin: 0; color: var(--soft); font-size: .9rem; }
+    .app-ui .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 800; }
+    .app-ui.portal-page .app-card {
+        --service: #126b60;
+        --service-tint: #eaf5f1;
+        min-height: 218px;
+        padding: 24px;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--stroke);
+        border-top: 3px solid var(--service);
+        border-radius: var(--card-radius);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+        justify-items: start;
+        align-content: start;
+        transition: transform .18s, border-color .18s, box-shadow .18s;
+    }
+    .app-ui.portal-page .app-card[data-id=hr] { --service: #3d73a3; --service-tint: #edf3fa; }
+    .app-ui.portal-page .app-card[data-id=mony] { --service: #a0782d; --service-tint: #faf4e6; }
+    .app-ui.portal-page .app-card[data-id=asset] { --service: #287f8b; --service-tint: #eaf5f7; }
+    .app-ui.portal-page .app-card[data-id=support] { --service: #8c5b93; --service-tint: #f6eff8; }
+    .app-ui.portal-page .app-card:hover { transform: translateY(-3px); border-color: var(--service); box-shadow: 0 10px 28px rgb(25 50 70 / 9%); }
+    .app-ui.portal-page .app-card h3 { order: 1; text-align: start; margin: 0; min-height: 0; font-size: 1rem; }
+    .app-ui.portal-page .app-card .service-description { order: 2; margin: 0; color: var(--soft); font-size: .78rem; line-height: 1.9; }
+    .app-ui.portal-page .app-card .icon { order: 0; width: 56px; height: 56px; border-radius: 14px; color: var(--service); background: var(--service-tint); }
+    .app-ui.portal-page .app-card .icon svg { width: 29px; height: 29px; stroke: currentColor; }
+    .app-ui.portal-page .side { gap: 16px; padding-top: 12px; }
+    .app-ui.portal-page .side-card { padding: 20px 16px; }
+    .app-ui.portal-page .clock { background: #193b4c; color: #fff; }
+    .app-ui.portal-page .clock #date { color: #d1e3e9; }
+    .app-ui.portal-page .calendar-grid .today { background: var(--primary); color: var(--canvas); border-radius: 8px; }
+    .app-ui.portal-page .calendar-mini h4 { color: var(--ink); }
+    .app-ui.portal-page .weather small { color: var(--soft); }
+    .app-ui.portal-page .search { background: transparent; border: 0; width: 100%; }
+    .app-ui.portal-page .search input { width: 100%; padding-inline: 40px 42px; }
+    .app-ui.portal-page .center-group { flex: 1 1 220px; max-width: 340px; min-width: 0; }
+    .app-ui.portal-page .header-image-wrap { display: none; }
+    .app-ui.portal-page .portal-user-label { background: var(--tint); color: var(--primary); border-color: var(--stroke); }
+    .app-ui.portal-page .no-results { color: var(--soft); }
+
+    /* Reports use the same workspace, without touching the report paper. */
+    .app-ui .program-shell { background: transparent; }
+    .app-ui .report-paper { color-scheme: light; }
+    .app-ui .report-paper table { min-width: 0; }
+    .app-ui .program-sidebar { width: 244px; background: #173746; border: 0; border-inline-end: 1px solid #2c4b59; color: #e4edf2; padding: 28px 20px; gap: 4px; }
+    .app-ui .program-brand { color: #e2bf75; }
+    .app-ui .program-label { color: #bdd0d9; border-color: #355463; }
+    .app-ui .program-sidebar nav a { border: 1px solid transparent; min-height: 44px; }
+    .app-ui .program-sidebar nav a.active { background: #2a514f; border-color: #528079; color: #fff; }
+    .app-ui .program-sidebar .actions { margin-bottom: 16px; }
+    .app-ui .program-sidebar .actions .btn { background: #244957; color: #e4edf2; border-color: #486472; }
+    .app-ui .program-main { background: transparent; color: var(--ink); overflow: visible; }
+    .app-ui .program-main > main { max-width: 1440px; padding: 28px 32px 48px; }
+    .app-ui .workspace-bar { min-height: 66px; padding: 12px 32px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--stroke); background: var(--surface); font-size: .82rem; }
+    .app-ui .workspace-bar a { color: var(--soft); text-decoration: none; }
+    .app-ui .program-main :is(.text-navy-900, .text-navy-700), .app-ui .builder-intro h2,
+    .app-ui .control-card :is(h2, h3), .app-ui .preview-label { color: var(--ink); }
+    .app-ui .program-main .text-gold-600 { color: var(--accent); }
+    .app-ui .report-start-card { background: var(--surface); color: var(--ink); border-color: var(--stroke); box-shadow: var(--shadow); }
+    .app-ui .report-start-card:first-child { background: #193b4c; border-color: #193b4c; color: #fff; }
+    .app-ui .report-start-card .eyebrow { color: var(--accent); }
+    .app-ui .report-start-card:first-child .eyebrow { color: #e2bf75; }
+    .app-ui .builder-intro, .app-ui .quality-overview { background: var(--tint); border-color: var(--stroke); color: var(--ink); }
+    .app-ui .builder-intro p, .app-ui .report-stat-grid span, .app-ui .quality-item p { color: var(--soft); }
+    .app-ui .workflow-nav { background: var(--surface-strong); }
+    .app-ui #report-builder button, .app-ui .import-label, .app-ui .preview-label, .app-ui .workflow-actions,
+    .app-ui .builder-save-state, .app-ui .print-preview-toolbar { background: var(--surface); color: var(--ink); border-color: var(--stroke); }
+    .app-ui #report-builder button:hover { background: var(--surface-strong); }
+    .app-ui #report-builder .workflow-nav button[aria-current=step]:hover { background: #0c5149; }
+    .app-ui .section-item, .app-ui .template-card, .app-ui .metric-item { border-color: var(--stroke); }
+    .app-ui .section-item > summary { color: var(--ink); }
+    .app-ui .quality-item { background: var(--surface); border-color: var(--stroke); border-inline-start-color: var(--accent); }
+    .app-ui .quality-item.passed { background: var(--tint); border-inline-start-color: var(--primary); }
+    .app-ui .quality-item.error { background: #fff0f1; color: #a03543; border-inline-start-color: #b33e4b; }
+    .app-ui .quality-item.error p { color: #a03543; }
+    .app-ui .program-main .col-span-full.bg-white { background: var(--surface); border-color: var(--stroke); }
+
+    /* Authentication and external follow-up keep the same header and rhythm. */
+    .app-ui.login-page { display: block; padding: 0; }
+    .app-ui.login-page .login-main { display: grid; place-items: center; padding: 56px 16px; min-height: calc(100vh - 90px); }
+    .app-ui.login-page .card { width: min(100%, 460px); border-top: 3px solid var(--accent); }
+    .app-ui.login-page .head { background: var(--surface); border-bottom: 1px solid var(--stroke); padding: 24px 28px; }
+    .app-ui.login-page h1 { color: var(--ink); font-size: 1.45rem; }
+    .app-ui.login-page .head p { margin: 8px 0 0; font-size: .8rem; color: var(--soft); }
+    .app-ui.login-page .card > form { padding: 24px 28px 28px; }
+    .app-ui.login-page .field { margin-bottom: 18px; }
+    .app-ui.login-page .hint { font-size: .82rem; line-height: 2; }
+    .app-ui.login-page .password-wrap input { padding-inline-end: 5rem; }
+    .app-ui.login-page .password-toggle { min-height: 32px; color: var(--primary); background: var(--tint); }
+    .app-ui.followup-page .page > h1 { color: var(--ink); font-size: clamp(1.35rem, 3vw, 1.8rem); }
+    .app-ui.followup-page .card h2 { color: var(--ink); padding-bottom: 12px; border-bottom: 1px solid var(--stroke); }
+    .app-ui.followup-page .toolbar { padding: 22px; }
+    .app-ui.followup-page .toolbar form > div { flex: 1 1 180px; }
+    .app-ui.followup-page .toolbar input { width: 100%; }
+    .app-ui.followup-page .meta { gap: 12px 24px; }
+}
+
+@media screen and (max-width: 1100px) {
+    .app-ui.portal-page .main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-ui .topbar { gap: 12px; }
+    .app-ui.portal-page .top-actions { width: 100%; justify-content: flex-start; }
+}
+@media screen and (max-width: 900px) {
+    .app-ui .program-shell { display: block; }
+    .app-ui .program-sidebar { width: 100%; padding: 16px 20px; }
+    .app-ui .program-sidebar nav { display: flex; flex-wrap: wrap; padding: 10px 0; }
+    .app-ui .program-user { display: block; padding-top: 12px; margin-top: 0; }
+    .app-ui .program-user form { max-width: 240px; }
+}
+@media screen and (max-width: 820px) {
+    .app-ui .shell-grid, .app-ui.portal-page .layout { grid-template-columns: 1fr; }
+    .app-ui.portal-page .side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); order: 1; padding-top: 0; }
+    .app-ui.portal-page .layout.sidebar-collapsed .side { display: none; }
+    .app-ui .sidebar { position: static; }
+    .app-ui .sidebar-menu { display: flex; flex-wrap: wrap; }
+    .app-ui .sidebar-section-title { flex-basis: 100%; }
+    .app-ui .form-grid, .app-ui .list-grid, .app-ui .search-grid { grid-template-columns: 1fr; }
+    .app-ui .program-main > main { padding: 24px 16px; }
+    .app-ui .workspace-bar { padding-inline: 16px; }
+}
+@media screen and (max-width: 640px) {
+    .app-ui .topbar { flex-direction: row; padding: 12px 16px; align-items: center; }
+    .app-ui .topbar-nav { width: 100%; justify-content: flex-start; }
+    .app-ui .logo-wrap { width: 66px; height: 40px; }
+    .app-ui .title-wrap { width: 195px; max-width: 58vw; height: 36px; }
+    .app-ui .shell, .app-ui .page, .app-ui .layout { padding: 20px 12px 32px; gap: 16px; }
+    .app-ui .card-head, .app-ui .card-body { padding: 18px 16px; }
+    .app-ui .card-head { align-items: stretch; }
+    .app-ui :is(.btn, .top-actions button, .top-actions .portal-action-btn, .back) { min-height: 44px; }
+    .app-ui .field :is(input, select, textarea), .app-ui .toolbar input,
+    .app-ui .control-card :is(input:not([type=checkbox]), select, textarea),
+    .app-ui .report-filters :is(input, select), .app-ui .search input { font-size: 16px; }
+    .app-ui.portal-page .center-group { max-width: none; flex-basis: 100%; order: 2; }
+    .app-ui.portal-page .top-actions { order: 3; gap: 6px; }
+    .app-ui.portal-page .top-actions button { font-size: .75rem; padding-inline: 10px; }
+    .app-ui.portal-page .main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .app-ui.portal-page .layout { display: grid; }
+    .app-ui.portal-page .top-actions { flex-direction: row; align-items: center; }
+    .app-ui.portal-page .app-card { min-height: 200px; padding: 16px; }
+    .app-ui.portal-page .app-card h3 { font-size: .88rem; }
+    .app-ui.portal-page .side { grid-template-columns: 1fr; }
+    .app-ui .stats-grid, .app-ui .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .app-ui .stat, .app-ui .stat-card, .app-ui .report-stat-grid > div { padding: 14px; }
+    .app-ui .report-stat-grid { grid-template-columns: 1fr; }
+    .app-ui .builder-intro { display: block; }
+    .app-ui .builder-save-state { display: inline-block; white-space: normal; }
+    .app-ui .toolbar form { flex-direction: column; align-items: stretch; }
+    .app-ui.followup-page .toolbar form > div { flex-basis: auto; }
+    .app-ui.login-page .login-main { padding-block: 28px; min-height: 0; }
+}
+@media screen and (max-width: 380px) {
+    .app-ui.portal-page .main { grid-template-columns: 1fr; }
+    .app-ui .stats-grid, .app-ui .stats { grid-template-columns: 1fr !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-ui *, .app-ui *::before, .app-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+    .app-ui { color-scheme: light; }
+    .app-ui .skip-link, .app-ui .theme-toggle, .app-ui .workspace-bar { display: none !important; }
+}

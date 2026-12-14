@@ -1,0 +1,25 @@
+/* Shared document styling for the standalone inquiry print views. */
+body.app-print {
+    margin: 28px auto;
+    max-width: 1100px;
+    padding-inline: 24px;
+    color: #193246;
+    background: #fff;
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    line-height: 1.9;
+}
+.app-print h1 { padding-block-end: 14px; border-bottom: 2px solid #b68a36; font-size: 1.5rem; color: #193246; }
+.app-print .box { padding: 14px; border: 1px solid #dbe5e9; border-radius: 10px; }
+.app-print th { background: #eef4f5; color: #193246; }
+.app-print th, .app-print td { padding: 10px 12px; border-color: #dbe5e9; }
+.app-print .print-btn { min-height: 44px; border: 0; border-radius: 10px; padding: 10px 18px; background: #126b60; color: white; font: inherit; cursor: pointer; }
+@media screen and (max-width: 640px) {
+    body.app-print { margin-block: 16px; padding-inline: 12px; overflow-x: auto; }
+    .app-print .meta { grid-template-columns: 1fr; }
+}
+@media print {
+    body.app-print { margin: 0; max-width: none; padding: 0; font-size: 11pt; }
+    .app-print .box, .app-print tr { break-inside: avoid; }
+    .app-print thead { display: table-header-group; }
+    .app-print .print-btn { display: none; }
+}

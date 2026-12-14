@@ -1,6 +1,7 @@
 @if ($rows === [])
     <p>لا توجد سجلات.</p>
 @else
+    <div class="table-wrap" role="region" aria-label="جدول البيانات" tabindex="0">
     <table>
         <thead>
             <tr>
@@ -19,4 +20,5 @@
             @endforeach
         </tbody>
     </table>
+    </div>
 @endif

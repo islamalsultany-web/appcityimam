@@ -12,8 +12,10 @@
         .print-btn { margin-bottom: 12px; }
         @media print { .print-btn { display: none; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/cairo-font.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/print-theme.css') }}">
 </head>
-<body>
+<body class="app-print">
     @php($statusLabels = [
         'pending' => 'بانتظار الرد',
         'in_progress' => 'قيد المعالجة',

@@ -687,8 +687,10 @@ body {
 }
 </style>
 <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
+@include('partials.theme-head')
 </head>
-<body>
+<body class="app-ui portal-page">
+<a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
 
 <header class="topbar">
     <div class="brand">
@@ -714,7 +716,7 @@ body {
     <div class="top-actions">
         <button id="sidebarToggle" type="button" aria-label="إخفاء أو إظهار العمود الجانبي">إخفاء العمود</button>
         <button id="resetOrder" type="button" aria-label="إعادة ترتيب البرامج">إعادة الترتيب</button>
-        <button id="themeToggle" type="button" aria-label="تبديل الوضع">الوضع الداكن</button>
+        @include('partials.theme-toggle')
         @if ($isAuthenticated)
             <span class="portal-user-label" title="المستخدم الحالي">{{ $authUsername }}</span>
             @if ($dashboardRoute)
@@ -751,10 +753,15 @@ body {
         </div>
     </aside>
 
-    <main class="main">
-        <h2 class="section-title">بوابة المنتسب الرقمية</h2>
+    <main class="main" id="main-content" tabindex="-1">
+        <div class="portal-intro">
+            <span class="eyebrow">مدينة الإمام الحسين (عليه السلام) للزائرين</span>
+            <h1 class="section-title">بوابة المنتسب الرقمية</h1>
+            <p>خدماتك وبرامجك في مكان واحد. اختر الخدمة التي تريد الوصول إليها.</p>
+        </div>
         <a class="app-card" data-id="hr" data-title="الخدمات الادارية" href="{{ $portalLinks['hr'] }}" draggable="true">
             <h3>الخدمات الادارية</h3>
+            <p class="service-description">بيانات المنتسب والإجازات والمتابعة الإدارية</p>
             <div class="icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <rect x="4" y="3" width="16" height="18" rx="2"></rect>
@@ -767,6 +774,7 @@ body {
 
         <a class="app-card" data-id="mony" data-title="الخدمات المالية" href="{{ $portalLinks['finance'] }}" draggable="true">
             <h3>الخدمات المالية</h3>
+            <p class="service-description">الاستحقاقات والبيانات والمتابعة المالية</p>
             <div class="icon gold" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="9"></circle>
@@ -779,6 +787,7 @@ body {
 
         <a class="app-card" data-id="asset" data-title="ادارة الموجودات الثابتة" href="{{ $portalLinks['assets'] }}" draggable="true">
             <h3>ادارة الموجودات الثابتة</h3>
+            <p class="service-description">العهد والموجودات وبيانات المتابعة</p>
             <div class="icon cyan" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <path d="M12 3v12"></path>
@@ -790,6 +799,7 @@ body {
 
         <a class="app-card" data-id="support" data-title="الاستفسار والدعم" href="{{ $inquiryUrl }}" draggable="true">
             <h3>الاستفسار والدعم</h3>
+            <p class="service-description">إرسال الاستفسارات ومتابعة الردود والطلبات</p>
             <div class="icon red" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4V6z"></path>
@@ -800,6 +810,7 @@ body {
         </a>
         <a class="app-card" data-id="official-reports" data-title="برنامج التقارير الرسمية" href="{{ route('official-reports.index') }}" draggable="true">
             <h3>برنامج التقارير الرسمية</h3>
+            <p class="service-description">إعداد تقارير الشعب والوحدات ومراجعتها وطباعتها</p>
             <div class="icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 16v-4M12 16V8M16 16v-6"></path></svg></div>
         </a>
         <div id="noResults" class="no-results">لا توجد نتائج مطابقة للبحث</div>
@@ -950,30 +961,6 @@ function setupSearch() {
     applyFilter();
 }
 
-function setupThemeToggle() {
-    var toggle = document.getElementById('themeToggle');
-    var storageKey = 'cityimam-theme';
-    var savedTheme = localStorage.getItem(storageKey);
-
-    if (savedTheme === 'dark') {
-        document.body.classList.add('dark');
-    }
-
-    function refreshLabel() {
-        var isDark = document.body.classList.contains('dark');
-        toggle.textContent = isDark ? 'الوضع الفاتح' : 'الوضع الداكن';
-    }
-
-    toggle.addEventListener('click', function () {
-        document.body.classList.toggle('dark');
-        localStorage.setItem(storageKey, document.body.classList.contains('dark') ? 'dark' : 'light');
-        refreshLabel();
-        showToast(document.body.classList.contains('dark') ? 'تم تفعيل الوضع الداكن' : 'تم تفعيل الوضع الفاتح');
-    });
-
-    refreshLabel();
-}
-
 function showToast(message) {
     var wrap = document.getElementById('toastWrap');
     var toast = document.createElement('div');
@@ -998,7 +985,7 @@ function setupCardToasts() {
 function setupCardOrdering() {
     var main = document.querySelector('.main');
     var storageKey = 'cityimam-card-order';
-    var defaultOrder = ['hr', 'mony', 'asset'];
+    var defaultOrder = ['hr', 'mony', 'asset', 'support', 'official-reports'];
     var draggedCard = null;
 
     function getCards() {
@@ -1121,7 +1108,6 @@ updateClock();
 renderCalendar();
 updateWeather();
 setupSearch();
-setupThemeToggle();
 setupCardToasts();
 setupCardOrdering();
 setupSidebarToggle();

@@ -33,6 +33,7 @@
         <div class="alert alert-danger-box mb-14">
             <strong>كلمات مرور مؤقتة — اعرضها مرة واحدة فقط وسلّمها للمنتسبين بشكل آمن:</strong>
             <p class="muted">سيُجبر كل منتسب على تغيير اسم المستخدم وكلمة المرور عند أول دخول.</p>
+            <div class="table-wrap">
             <table class="table mt-8">
                 <thead>
                     <tr>
@@ -51,6 +52,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     @endif
 

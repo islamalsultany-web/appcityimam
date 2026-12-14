@@ -27,9 +27,11 @@
     .table-wrap { overflow-x: auto; }
 </style>
 <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
+@include('partials.theme-head')
 </head>
-<body>
-<div class="page">
+<body class="app-ui followup-page">
+@include('partials.workspace-header')
+<main class="page" id="main-content" tabindex="-1">
     <p><a class="back" href="{{ route('home') }}">العودة إلى البوابة</a></p>
     <h1>{{ $title }}</h1>
     <p class="sub">{{ $subtitle }}</p>
@@ -84,12 +86,10 @@
         @foreach ($report['sections'] ?? [] as $section)
             <div class="card">
                 <h2>{{ $section['label'] ?? '' }}</h2>
-                <div class="table-wrap">
-                    @include('hr.partials.table', ['headers' => $section['columns'] ?? [], 'rows' => $section['rows'] ?? []])
-                </div>
+                @include('hr.partials.table', ['headers' => $section['columns'] ?? [], 'rows' => $section['rows'] ?? []])
             </div>
         @endforeach
     @endif
-</div>
+</main>
 </body>
 </html>
