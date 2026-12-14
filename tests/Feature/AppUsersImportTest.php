@@ -152,6 +152,31 @@ class AppUsersImportTest extends TestCase
         $this->assertFalse($user->hasRole('admin'));
     }
 
+    public function test_import_does_not_demote_existing_admin(): void
+    {
+        Role::findOrCreate('asker', 'web');
+        Role::findOrCreate('admin', 'web');
+
+        $admin = AppUser::factory()->create([
+            'username' => 'admin',
+            'employee_number' => '1001',
+            'role' => 'admin',
+            'password' => Hash::make('admin1234'),
+        ]);
+        $admin->assignRole('admin');
+
+        Excel::import(new AppUsersImport(), $this->makeImportPath([
+            ['اسم المستخدم', 'كلمة المرور', 'تأكيد كلمة المرور', 'الرقم الوظيفي', 'رقم الباج', 'الشعبة', 'الوحدة', 'الدور'],
+            ['admin', 'Aa10011001', 'Aa10011001', '1001', '9001', 'شعبة', 'وحدة', 'asker'],
+        ]));
+
+        $admin->refresh();
+        $this->assertSame('admin', $admin->username);
+        $this->assertSame('admin', $admin->role);
+        $this->assertTrue($admin->hasRole('admin'));
+        $this->assertFalse($admin->hasRole('asker'));
+    }
+
     public function test_reimport_does_not_reset_password_when_password_cell_is_empty(): void
     {
         Role::findOrCreate('asker', 'web');

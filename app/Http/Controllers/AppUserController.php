@@ -77,7 +77,7 @@ class AppUserController extends Controller
 
     public function excelImport(ImportAppUsersRequest $request): RedirectResponse
     {
-        set_time_limit(300);
+        set_time_limit(0);
 
         try {
             $import = new AppUsersImport();

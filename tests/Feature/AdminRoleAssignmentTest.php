@@ -80,4 +80,29 @@ class AdminRoleAssignmentTest extends TestCase
         $this->assertSame('admin', $target->role);
         $this->assertTrue($target->hasRole('admin'));
     }
+
+    public function test_system_admin_regains_every_permission_after_being_saved_as_asker(): void
+    {
+        $this->seed(PermissionSystemSeeder::class);
+
+        $admin = AppUser::factory()->create([
+            'username' => 'admin',
+            'role' => 'asker',
+            'must_change_credentials' => false,
+        ]);
+        $admin->assignRole('asker');
+
+        $this->actingAs($admin)->withSession([
+            'auth_app_user_id' => $admin->id,
+            'auth_app_username' => 'admin',
+            'auth_app_role' => 'asker',
+        ])->get(route('users.index'))->assertOk();
+
+        $admin->refresh();
+        $this->assertSame('admin', $admin->role);
+        $this->assertTrue($admin->hasRole('admin'));
+        $this->assertTrue($admin->can('users.index'));
+        $this->assertTrue($admin->can('inquiries.responder.manage'));
+        $this->assertTrue($admin->can('inquiries.reviewer.review'));
+    }
 }

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AppUser;
+use App\Support\AdminRoleGuard;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -10,7 +11,7 @@ class AppUserSeeder extends Seeder
 {
     public function run(): void
     {
-        AppUser::updateOrCreate(
+        $admin = AppUser::updateOrCreate(
             ['username' => 'admin'],
             [
                 'password' => Hash::make('admin1234'),
@@ -21,5 +22,7 @@ class AppUserSeeder extends Seeder
                 'role' => 'admin',
             ]
         );
+
+        AdminRoleGuard::ensureFullAccess($admin);
     }
 }

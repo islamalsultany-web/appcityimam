@@ -23,6 +23,14 @@ class AppUsersImport implements OnEachRow
     /** @var list<array{employee_number: ?string, username: string, temporary_password: string}> */
     public array $temporaryPasswords = [];
 
+    /** @var array<string, AppUser> */
+    private array $byEmployee = [];
+
+    /** @var array<string, AppUser> */
+    private array $byUsername = [];
+
+    private bool $indexed = false;
+
     public function onRow(Row $row): void
     {
         if ($row->getIndex() === 1) {
@@ -30,6 +38,8 @@ class AppUsersImport implements OnEachRow
 
             return;
         }
+
+        $this->ensureIndex();
 
         $source = $row->toArray();
 
@@ -64,6 +74,7 @@ class AppUsersImport implements OnEachRow
         ];
 
         $user = $this->findExistingUser($employeeNumber, $username);
+        $keepAdmin = \App\Support\AdminRoleGuard::shouldKeepAdminPrivileges($user);
         $resolvedUsername = $user
             ? ($this->shouldRefreshUsernameFromImport($user, $username, $employeeNumber)
                 ? $this->resolveAvailableUsername($username, $employeeNumber, $user->id)
@@ -78,22 +89,63 @@ class AppUsersImport implements OnEachRow
             isNewUser: ! $user,
         );
 
+        if ($keepAdmin) {
+            unset($payload['role'], $payload['responder_scopes']);
+        }
+
         if ($user) {
-            if ($this->shouldRefreshUsernameFromImport($user, $username, $employeeNumber)) {
+            if (! $keepAdmin && $this->shouldRefreshUsernameFromImport($user, $username, $employeeNumber)) {
                 $user->username = $resolvedUsername;
             }
 
+            $previousUsername = (string) $user->username;
             $user->fill($payload);
             $user->save();
+            if ($previousUsername !== $user->username) {
+                unset($this->byUsername[$previousUsername]);
+            }
         } else {
             $user = AppUser::query()->create(array_merge([
                 'username' => $resolvedUsername,
             ], $payload));
         }
 
-        if (in_array($role, AppUser::IMPORTABLE_ROLES, true)) {
-            Role::findOrCreate($role, 'web');
+        $this->remember($user);
+
+        if ($keepAdmin) {
+            \App\Support\AdminRoleGuard::ensureFullAccess($user);
+        } elseif (in_array($role, AppUser::IMPORTABLE_ROLES, true)) {
             $user->syncRoles([$role]);
+        }
+    }
+
+    private function ensureIndex(): void
+    {
+        if ($this->indexed) {
+            return;
+        }
+
+        foreach (AppUser::IMPORTABLE_ROLES as $role) {
+            Role::findOrCreate($role, 'web');
+        }
+
+        foreach (AppUser::query()->get() as $user) {
+            $this->remember($user);
+        }
+
+        $this->indexed = true;
+    }
+
+    private function remember(AppUser $user): void
+    {
+        $employeeNumber = trim((string) $user->employee_number);
+        if ($employeeNumber !== '') {
+            $this->byEmployee[$employeeNumber] = $user;
+        }
+
+        $username = trim((string) $user->username);
+        if ($username !== '') {
+            $this->byUsername[$username] = $user;
         }
     }
 
@@ -163,7 +215,9 @@ class AppUsersImport implements OnEachRow
     private function hashPassword(string $plainPassword): string
     {
         if (! isset($this->hashCache[$plainPassword])) {
-            $this->hashCache[$plainPassword] = Hash::make($plainPassword);
+            // Lower cost so a full staff file finishes before the gateway times out.
+            // Hash::check still accepts this hash at login.
+            $this->hashCache[$plainPassword] = Hash::make($plainPassword, ['rounds' => 8]);
         }
 
         return $this->hashCache[$plainPassword];
@@ -171,15 +225,11 @@ class AppUsersImport implements OnEachRow
 
     private function findExistingUser(?string $employeeNumber, string $username): ?AppUser
     {
-        if ($employeeNumber !== null) {
-            $byEmployeeNumber = AppUser::query()->where('employee_number', $employeeNumber)->first();
-
-            if ($byEmployeeNumber) {
-                return $byEmployeeNumber;
-            }
+        if ($employeeNumber !== null && isset($this->byEmployee[$employeeNumber])) {
+            return $this->byEmployee[$employeeNumber];
         }
 
-        return AppUser::query()->where('username', $username)->first();
+        return $this->byUsername[$username] ?? null;
     }
 
     private function shouldRefreshUsernameFromImport(AppUser $user, string $importedUsername, ?string $employeeNumber): bool
@@ -233,13 +283,13 @@ class AppUsersImport implements OnEachRow
 
     private function usernameIsTaken(string $username, ?int $ignoreUserId = null): bool
     {
-        $query = AppUser::query()->where('username', $username);
+        $existing = $this->byUsername[$username] ?? null;
 
-        if ($ignoreUserId !== null) {
-            $query->where('id', '!=', $ignoreUserId);
+        if (! $existing) {
+            return false;
         }
 
-        return $query->exists();
+        return $ignoreUserId === null || (int) $existing->id !== $ignoreUserId;
     }
 
     /**

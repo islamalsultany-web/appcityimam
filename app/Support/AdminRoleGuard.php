@@ -3,9 +3,46 @@
 namespace App\Support;
 
 use App\Models\AppUser;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AdminRoleGuard
 {
+    public static function ensureFullAccess(AppUser $user): AppUser
+    {
+        if (! self::shouldKeepAdminPrivileges($user)) {
+            return $user;
+        }
+
+        if ($user->role !== 'admin' || ! in_array('all', $user->normalizedResponderScopes(), true)) {
+            $user->role = 'admin';
+            $user->responder_scopes = ['all'];
+            $user->save();
+        }
+
+        $role = Role::findOrCreate('admin', 'web');
+        if (Permission::query()->exists() && $role->permissions()->count() < Permission::query()->count()) {
+            $role->syncPermissions(Permission::all());
+        }
+
+        if (! $user->hasRole('admin')) {
+            $user->syncRoles(['admin']);
+        }
+
+        return $user;
+    }
+
+    public static function shouldKeepAdminPrivileges(?AppUser $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $user->username === 'admin'
+            || $user->role === 'admin'
+            || $user->hasRole('admin');
+    }
+
     public static function isAdmin(?AppUser $user): bool
     {
         if (! $user) {

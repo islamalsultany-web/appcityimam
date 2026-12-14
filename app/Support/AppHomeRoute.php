@@ -10,8 +10,8 @@ class AppHomeRoute
     {
         $preferredRoute = match ($role) {
             'asker' => 'dashboard.asker',
-            'responder' => 'dashboard.responder',
             'reviewer' => 'dashboard.reviewer',
+            'admin', 'responder' => 'dashboard.responder',
             default => 'dashboard.responder',
         };
 

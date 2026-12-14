@@ -482,17 +482,18 @@
 <body>
     @php
         $currentRole = session('auth_app_role');
-        $hideSidebar = $currentRole === 'asker';
-
         $authUserId = (int) session('auth_app_user_id');
-        $authUser = $authUserId ? \App\Models\AppUser::query()->find($authUserId) : null;
+        $authUser = $authUserId ? \App\Models\AppUser::query()->find($authUserId) : \Illuminate\Support\Facades\Auth::user();
+        $authUser = $authUser instanceof \App\Models\AppUser ? $authUser : null;
+        $isAdmin = $authUser && ($authUser->role === 'admin' || $authUser->hasRole('admin'));
+        $hideSidebar = $currentRole === 'asker' && ! $isAdmin;
 
         $hasSidebarAccess = function (array $permissions = [], array $roles = []) use ($authUser): bool {
             if (! $authUser) {
                 return false;
             }
 
-            if ($authUser->hasRole('admin')) {
+            if ($authUser->role === 'admin' || $authUser->hasRole('admin')) {
                 return true;
             }
 
