@@ -9,9 +9,15 @@ use Illuminate\Support\Str;
 
 class ReportExcelUploads
 {
+    /** Maximum declared workbook size for chunked Excel uploads (25 MiB). */
+    public const MAX_BYTES = 25 * 1024 * 1024;
+
     public function start(Request $request): array
     {
-        $data = $request->validate(['name' => 'required|string|max:255', 'size' => 'required|integer|min:1']);
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'size' => 'required|integer|min:1|max:'.self::MAX_BYTES,
+        ]);
         abort_unless(in_array(strtolower(pathinfo($data['name'], PATHINFO_EXTENSION)), ['xls', 'xlsx'], true), 422, 'اختر XLSX أو XLS.');
         $id = (string) Str::uuid();
         $path = $this->path($id);

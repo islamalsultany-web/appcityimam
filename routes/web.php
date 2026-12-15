@@ -19,9 +19,9 @@ Route::post('/logout-home', [AuthController::class, 'logoutHome'])->name('logout
 Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
     Route::get('/', [PortalController::class, 'index'])->name('home');
     Route::get('/portal/weather', \App\Http\Controllers\WeatherController::class)->middleware('throttle:30,1')->name('portal.weather');
-    Route::get('/hr/followup', [HrFollowupController::class, 'index'])->name('hr.followup');
-    Route::get('/finance/followup', [ExternalFollowupController::class, 'finance'])->name('finance.followup');
-    Route::get('/assets/followup', [ExternalFollowupController::class, 'assets'])->name('assets.followup');
+    Route::get('/hr/followup', [HrFollowupController::class, 'index'])->middleware('throttle:30,1')->name('hr.followup');
+    Route::get('/finance/followup', [ExternalFollowupController::class, 'finance'])->middleware('throttle:30,1')->name('finance.followup');
+    Route::get('/assets/followup', [ExternalFollowupController::class, 'assets'])->middleware('throttle:30,1')->name('assets.followup');
     Route::get('/index2', [PortalController::class, 'index'])->name('index2');
     Route::get('/logout-home', [PortalController::class, 'index'])->name('logout.home.legacy');
 });
@@ -30,7 +30,7 @@ Route::get('/up', fn () => response('OK', 200, [
     'Content-Type' => 'text/plain; charset=UTF-8',
 ]))->name('health');
 Route::get('/robots.txt', function () {
-	return response("User-agent: *\nDisallow:\n", 200, [
+	return response("User-agent: *\nDisallow: /\n", 200, [
 		'Content-Type' => 'text/plain; charset=UTF-8',
 	]);
 })->name('robots');

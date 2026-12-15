@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="PORTAL_HR_API_TOKEN" value="test-hr-token"/>
+        <env name="PORTAL_FINANCE_API_TOKEN" value="test-finance-token"/>
+        <env name="PORTAL_ASSETS_API_TOKEN" value="test-assets-token"/>
     </php>
 </phpunit>
