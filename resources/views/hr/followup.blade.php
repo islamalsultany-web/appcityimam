@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
 @include('partials.theme-head')
 </head>
-<body class="app-ui followup-page">
+<body class="app-ui followup-page followup-hr">
 @include('partials.workspace-header')
 <main class="page" id="main-content" tabindex="-1">
     <p><a class="back" href="{{ route('home') }}">العودة إلى البوابة</a></p>

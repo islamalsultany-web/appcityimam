@@ -87,6 +87,7 @@ class ExternalFollowupController extends Controller
         ]);
 
         return view('external.followup', [
+            'system' => $system,
             'title' => $title,
             'subtitle' => $subtitle,
             'canSearch' => $canSearch,
