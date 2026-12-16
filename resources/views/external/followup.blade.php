@@ -85,9 +85,21 @@
         </div>
         <div class="stats">
             @foreach ($report['sections'] ?? [] as $item)
-                @php $key = (string) ($item['key'] ?? ''); @endphp
+                @php
+                    $key = (string) ($item['key'] ?? '');
+                    $statValue = $item['count'] ?? 0;
+                    // العلاوات السنوية: اعرض تسلسل آخر علاوة مضافة (أول صف، لأن الصفوف مرتبة من الأحدث) بدلاً من عدد السجلات.
+                    if ($key === 'annual_increments') {
+                        $seqIndex = array_search('تسلسل', array_values($item['columns'] ?? []), true);
+                        $latestRow = ($item['rows'] ?? [])[0] ?? null;
+                        $latestSeq = ($seqIndex !== false && is_array($latestRow)) ? (array_values($latestRow)[$seqIndex] ?? null) : null;
+                        if ($latestSeq !== null && trim((string) $latestSeq) !== '' && trim((string) $latestSeq) !== '-') {
+                            $statValue = $latestSeq;
+                        }
+                    }
+                @endphp
                 <a class="stat {{ $section === $key ? 'active' : '' }}" href="{{ route(request()->route()->getName(), $section === $key ? $filters : array_merge($filters, ['section' => $key])) }}">
-                    <strong>{{ $item['count'] ?? 0 }}</strong>{{ $item['label'] ?? '' }}
+                    <strong>{{ $statValue }}</strong>{{ $item['label'] ?? '' }}
                 </a>
             @endforeach
         </div>
