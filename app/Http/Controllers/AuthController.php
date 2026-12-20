@@ -131,6 +131,10 @@ class AuthController extends Controller
 
         $data = $request->validated();
 
+        if (! Hash::check($data['current_password'], (string) $user->password)) {
+            return back()->withErrors(['current_password' => 'كلمة المرور الحالية غير صحيحة.'])->onlyInput('username');
+        }
+
         $user->username = trim($data['username']);
         $user->password = Hash::make($data['password']);
         $user->must_change_credentials = false;
@@ -207,6 +211,10 @@ class AuthController extends Controller
         }
 
         $data = $request->validated();
+
+        if (! Hash::check($data['current_password'], (string) $user->password)) {
+            return back()->withErrors(['current_password' => 'كلمة المرور الحالية غير صحيحة.']);
+        }
 
         $user->password = Hash::make($data['password']);
         $user->save();

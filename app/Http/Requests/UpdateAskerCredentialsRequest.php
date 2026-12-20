@@ -21,6 +21,7 @@ class UpdateAskerCredentialsRequest extends FormRequest
         $employeeNumber = trim((string) ($user?->employee_number ?? ''));
 
         return [
+            'current_password' => ['required', 'string'],
             'username' => EmployeeCredentialRules::usernameRules($employeeNumber, $user?->id),
             'password' => EmployeeCredentialRules::passwordRules($employeeNumber),
             'password_confirmation' => ['required', 'string'],

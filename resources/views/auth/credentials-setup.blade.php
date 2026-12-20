@@ -52,6 +52,11 @@
         @csrf
 
         <div class="field full">
+            <label for="current_password">كلمة المرور الحالية <span class="text-required">*</span></label>
+            <input id="current_password" name="current_password" type="password" required>
+        </div>
+
+        <div class="field full">
             <label for="username">اسم المستخدم الجديد <span class="text-required">*</span></label>
             <input id="username" name="username" value="{{ old('username') }}" required autofocus
                    placeholder="مثال: ahmed.karbala (لا تستخدم الرقم الوظيفي)">

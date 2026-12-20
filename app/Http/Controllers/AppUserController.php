@@ -151,7 +151,8 @@ class AppUserController extends Controller
         $data = $this->normalizeUserPayload($request->validated());
         $data['password'] = Hash::make($data['password']);
 
-        AppUser::create($data);
+        $user = AppUser::create($data);
+        $this->syncUserRole($user, (string) ($data['role'] ?? 'asker'));
         AuditLogger::security($request, 'users.store', [
             'username' => $data['username'] ?? null,
             'role' => $data['role'] ?? null,
@@ -175,7 +176,14 @@ class AppUserController extends Controller
         $data = $this->normalizeUserPayload($request->validated());
         $data['password'] = Hash::make($data['password']);
 
+        if ($this->isAdminUser($user) && ($data['role'] ?? '') !== 'admin' && $this->adminUsersCount() <= 1) {
+            return redirect()
+                ->route('users.edit', $user)
+                ->withErrors(['role' => 'لا يمكن تغيير دور آخر مدير نظام في المنصة.']);
+        }
+
         $user->update($data);
+        $this->syncUserRole($user, (string) ($data['role'] ?? $user->role));
         AuditLogger::security($request, 'users.update', [
             'target_user_id' => $user->id,
             'username' => $user->username,
@@ -272,6 +280,16 @@ class AppUserController extends Controller
         );
 
         return $data;
+    }
+
+    private function syncUserRole(AppUser $user, string $role): void
+    {
+        if (! in_array($role, AppUser::ROLE_OPTIONS, true)) {
+            $role = 'asker';
+        }
+
+        \Spatie\Permission\Models\Role::findOrCreate($role, 'web');
+        $user->syncRoles([$role]);
     }
 
     private function isAdminUser(AppUser $user): bool

@@ -25,7 +25,7 @@ class InquiryAttachmentController extends Controller
 
         $path = $inquiry->{$pathColumn};
 
-        if (! is_string($path) || $path === '') {
+        if (! is_string($path) || $path === '' || str_contains($path, '..') || str_contains($path, '\\') || str_starts_with($path, '/')) {
             abort(404);
         }
 
@@ -64,7 +64,7 @@ class InquiryAttachmentController extends Controller
                 return;
             }
 
-            if ($this->canAccessAsReviewer($user)) {
+            if ($this->canAccessAsReviewer($user, $inquiry)) {
                 return;
             }
 
@@ -76,7 +76,7 @@ class InquiryAttachmentController extends Controller
                 return;
             }
 
-            if ($this->canAccessAsReviewer($user)) {
+            if ($this->canAccessAsReviewer($user, $inquiry)) {
                 return;
             }
 
@@ -105,11 +105,41 @@ class InquiryAttachmentController extends Controller
         return $user->canHandleInquiryType($inquiry->inquiry_type);
     }
 
-    private function canAccessAsReviewer(AppUser $user): bool
+    private function canAccessAsReviewer(AppUser $user, Inquiry $inquiry): bool
     {
-        return in_array($user->role, ['reviewer', 'admin'], true)
+        $isReviewer = in_array($user->role, ['reviewer', 'admin'], true)
             || $user->hasAnyRole(['reviewer', 'admin'])
             || $user->can('inquiries.reviewer.view')
             || $user->can('inquiries.reviewer.manage');
+
+        if (! $isReviewer) {
+            return false;
+        }
+
+        if ($user->role === 'admin' || $user->hasRole('admin')) {
+            return true;
+        }
+
+        if (! (bool) config('inquiry.reviewer_isolation.enabled', true)) {
+            return true;
+        }
+
+        $query = Inquiry::query()->whereKey($inquiry->id);
+
+        if ((bool) config('inquiry.reviewer_isolation.by_type', true)) {
+            $scopes = $user->normalizedResponderScopes();
+            if ($scopes !== [] && ! in_array('all', $scopes, true)) {
+                $query->whereIn('inquiry_type', $scopes);
+            }
+        }
+
+        if ((bool) config('inquiry.reviewer_isolation.by_division', true)) {
+            $division = trim((string) $user->division);
+            if ($division !== '') {
+                $query->whereHas('asker', fn ($askerQ) => $askerQ->where('division', $division));
+            }
+        }
+
+        return $query->exists();
     }
 }

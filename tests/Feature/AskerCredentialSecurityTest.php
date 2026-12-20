@@ -100,6 +100,7 @@ class AskerCredentialSecurityTest extends TestCase
             'auth_app_username' => $asker->username,
             'auth_app_role' => $asker->role,
         ])->post(route('user.credentials.update'), [
+            'current_password' => '11914',
             'username' => 'employee11914',
             'password' => 'SecurePass1',
             'password_confirmation' => 'SecurePass1',

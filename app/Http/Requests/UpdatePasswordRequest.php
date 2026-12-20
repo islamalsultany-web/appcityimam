@@ -19,6 +19,7 @@ class UpdatePasswordRequest extends FormRequest
         $employeeNumber = trim((string) ($user?->employee_number ?? ''));
 
         return [
+            'current_password' => ['required', 'string'],
             'password' => [
                 'required',
                 'string',

@@ -75,6 +75,9 @@ class AppUsersImport implements OnEachRow
 
         $user = $this->findExistingUser($employeeNumber, $username);
         $keepAdmin = \App\Support\AdminRoleGuard::shouldKeepAdminPrivileges($user);
+        if (! $keepAdmin && strcasecmp($username, 'admin') === 0) {
+            $username = $employeeNumber ?: ('user_' . Str::lower(Str::random(8)));
+        }
         $resolvedUsername = $user
             ? ($this->shouldRefreshUsernameFromImport($user, $username, $employeeNumber)
                 ? $this->resolveAvailableUsername($username, $employeeNumber, $user->id)
@@ -215,9 +218,7 @@ class AppUsersImport implements OnEachRow
     private function hashPassword(string $plainPassword): string
     {
         if (! isset($this->hashCache[$plainPassword])) {
-            // Lower cost so a full staff file finishes before the gateway times out.
-            // Hash::check still accepts this hash at login.
-            $this->hashCache[$plainPassword] = Hash::make($plainPassword, ['rounds' => 8]);
+            $this->hashCache[$plainPassword] = Hash::make($plainPassword);
         }
 
         return $this->hashCache[$plainPassword];

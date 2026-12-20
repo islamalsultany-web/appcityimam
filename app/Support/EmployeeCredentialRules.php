@@ -35,6 +35,17 @@ class EmployeeCredentialRules
             };
         }
 
+        $rules[] = function (string $attribute, mixed $value, \Closure $fail) use ($ignoreUserId): void {
+            if (strcasecmp(trim((string) $value), 'admin') !== 0) {
+                return;
+            }
+
+            $owner = $ignoreUserId ? \App\Models\AppUser::query()->find($ignoreUserId) : null;
+            if (! $owner || strcasecmp((string) $owner->username, 'admin') !== 0) {
+                $fail('اسم المستخدم admin محجوز لحساب مدير النظام.');
+            }
+        };
+
         return $rules;
     }
 

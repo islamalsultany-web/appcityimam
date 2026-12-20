@@ -25,8 +25,6 @@ class EnsureAdminTwoFactor
             'user.two-factor.verify.submit',
             'user.credentials.setup',
             'user.credentials.update',
-            'user.info',
-            'user.password.update',
             'logout',
             'logout.home'
         )) {
