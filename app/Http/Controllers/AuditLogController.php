@@ -16,6 +16,8 @@ class AuditLogController extends Controller
         return [
             'auth.login.success' => 'تسجيل دخول ناجح',
             'auth.login.failed' => 'فشل تسجيل الدخول',
+            'auth.face.enabled' => 'تفعيل بصمة الوجه',
+            'auth.face.disabled' => 'إلغاء بصمة الوجه',
             'auth.logout' => 'تسجيل خروج',
             'auth.logout.home' => 'تسجيل خروج من البوابة',
             'auth.two_factor.enabled' => 'تفعيل المصادقة الثنائية',

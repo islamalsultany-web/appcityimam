@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -64,6 +65,11 @@ class AppUser extends Authenticatable
         'password',
         'two_factor_secret',
     ];
+
+    public function faceLoginDevices(): HasMany
+    {
+        return $this->hasMany(FaceLoginDevice::class);
+    }
 
     public static function sanitizeResponderScopes(?array $scopes, string $role): array
     {

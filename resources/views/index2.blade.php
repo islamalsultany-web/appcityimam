@@ -723,6 +723,7 @@ body {
             @if ($dashboardRoute)
                 <a class="portal-action-btn" href="{{ route($dashboardRoute) }}">لوحتي</a>
             @endif
+            <a class="portal-action-btn" href="{{ route('user.face.show') }}">بصمة الوجه</a>
             <form class="portal-auth-form" method="POST" action="{{ route('logout.home') }}">
                 @csrf
                 <button type="submit">تسجيل خروج</button>

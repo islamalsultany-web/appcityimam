@@ -4,6 +4,7 @@
 @section('page-title', 'معلومات المستخدم')
 
 @section('header-actions')
+    <a class="btn primary" href="{{ route('user.face.show') }}">الدخول ببصمة الوجه</a>
     @php
         $homeRoute = match($user->role) {
             'asker' => 'dashboard.asker',

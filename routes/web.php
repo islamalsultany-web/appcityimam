@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminTwoFactorController;
 use App\Http\Controllers\AppUserController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FaceLoginController;
 use App\Http\Controllers\InquiryAttachmentController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\MemberPermissionController;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login.form');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/login/face', [FaceLoginController::class, 'login'])->middleware('throttle:30,1')->name('login.face');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/logout-home', [AuthController::class, 'logoutHome'])->name('logout.home');
 Route::middleware(['app.auth', 'admin.two.factor', 'secure.credentials'])->group(function (): void {
@@ -94,6 +96,10 @@ Route::middleware('app.auth')->group(function (): void {
 
 	Route::middleware('admin.two.factor')->group(function (): void {
 	Route::middleware('secure.credentials')->group(function (): void {
+
+		Route::get('/user/face', [FaceLoginController::class, 'show'])->name('user.face.show');
+		Route::post('/user/face', [FaceLoginController::class, 'store'])->name('user.face.store');
+		Route::delete('/user/face', [FaceLoginController::class, 'destroy'])->name('user.face.destroy');
 
 		Route::get('/security/audit-logs', [AuditLogController::class, 'index'])
 			->middleware('super.admin')

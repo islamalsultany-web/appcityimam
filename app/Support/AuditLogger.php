@@ -66,14 +66,18 @@ class AuditLogger
 
         return match ($action) {
             'auth.login.failed' => sprintf(
-                'محاولة تسجيل دخول فاشلة باستخدام المعرف «%s».',
+                'محاولة تسجيل دخول فاشلة%s باستخدام المعرف «%s».',
+                ($meta['method'] ?? '') === 'face' ? ' ببصمة الوجه' : '',
                 (string) ($meta['login_id'] ?? 'غير معروف')
             ),
             'auth.login.success' => sprintf(
-                'تسجيل دخول ناجح للحساب «%s» بدور %s.',
+                'تسجيل دخول ناجح%s للحساب «%s» بدور %s.',
+                ($meta['method'] ?? '') === 'face' ? ' ببصمة الوجه' : '',
                 (string) ($meta['username'] ?? 'غير معروف'),
                 self::roleLabel(isset($meta['role']) ? (string) $meta['role'] : null)
             ),
+            'auth.face.enabled' => sprintf('تفعيل الدخول ببصمة الوجه للحساب «%s».', (string) ($meta['username'] ?? 'غير معروف')),
+            'auth.face.disabled' => sprintf('إلغاء الدخول ببصمة الوجه للحساب «%s».', (string) ($meta['username'] ?? 'غير معروف')),
             'auth.logout' => sprintf(
                 'تسجيل خروج من الحساب «%s».',
                 (string) ($meta['username'] ?? 'غير معروف')

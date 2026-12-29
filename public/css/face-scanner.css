@@ -1,0 +1,13 @@
+.fs-dialog { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; margin: auto; padding: 20px; border: 0; border-radius: 20px; background: var(--surface, #fff); color: var(--ink, #262220); text-align: center; font-family: inherit; }
+.fs-dialog::backdrop { background: rgb(20 14 10 / 72%); }
+.fs-dialog h2 { margin: 0 0 14px; font-size: 1.2rem; }
+.fs-frame { width: min(270px, 70vw, 45dvh); aspect-ratio: 3 / 4; margin: 0 auto; overflow: hidden; border-radius: 50%; border: 5px solid var(--stroke, #ddd); background: #1b1613; transition: border-color .2s; }
+.fs-frame.ok { border-color: #2f7d8c; }
+.fs-frame.bad { border-color: #a12a1e; }
+.fs-frame video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.fs-status { min-height: 3.4em; margin: 14px 0 8px; font-weight: 700; line-height: 1.7; }
+.fs-actions { display: flex; justify-content: center; gap: 10px; }
+.fs-actions button { min-height: 46px; padding: 8px 20px; border: 1px solid var(--stroke, #ddd); border-radius: 12px; background: var(--surface-strong, #f6f2ef); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.fs-actions button.primary { border-color: transparent; background: var(--primary, #b4532a); color: #fff; }
+.fs-actions button[hidden] { display: none; }
+.dark .fs-actions button.primary { color: #1e130d; }

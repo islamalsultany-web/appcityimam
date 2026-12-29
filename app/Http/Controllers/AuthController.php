@@ -6,9 +6,11 @@ use App\Http\Requests\UpdateAskerCredentialsRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Models\AppUser;
 use App\Support\AdminTwoFactor;
+use App\Support\AppLogin;
 use App\Support\AppUserLogin;
 use App\Support\EmployeeCredentialSecurity;
 use App\Support\AuditLogger;
+use App\Support\FaceLogin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +34,7 @@ class AuthController extends Controller
             return redirect()->route('home');
         }
 
-        return view('auth.login');
+        return view('auth.login', ['faceReady' => FaceLogin::device($request) !== null]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -74,36 +76,7 @@ class AuthController extends Controller
         RateLimiter::clear($rateLimitKey);
         RateLimiter::clear($ipRateLimitKey);
 
-        $request->session()->regenerate();
-        Auth::login($user);
-        $request->session()->put('auth_app_user_id', $user->id);
-        $request->session()->put('auth_app_username', $user->username);
-        $request->session()->put('auth_app_role', $user->role);
-        AuditLogger::security($request, 'auth.login.success', [
-            'user_id' => $user->id,
-            'username' => $user->username,
-            'role' => $user->role,
-        ]);
-
-        if (EmployeeCredentialSecurity::mustChangeCredentials($user)) {
-            return redirect()
-                ->route('user.credentials.setup')
-                ->with('warning', EmployeeCredentialSecurity::warningMessage());
-        }
-
-        if (AdminTwoFactor::appliesTo($user)) {
-            AdminTwoFactor::clearSession($request);
-
-            if (! AdminTwoFactor::isConfigured($user)) {
-                return redirect()
-                    ->route('user.two-factor.setup')
-                    ->with('warning', 'يجب تفعيل المصادقة الثنائية (2FA) لحساب مدير النظام.');
-            }
-
-            return redirect()->route('user.two-factor.verify');
-        }
-
-        return redirect()->route('home');
+        return AppLogin::complete($request, $user);
     }
 
     public function showCredentialsSetup(Request $request): View|RedirectResponse

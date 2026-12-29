@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/cairo-font.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive-shell.css') }}">
     @include('partials.theme-head')
-    <link rel="stylesheet" href="{{ asset('css/theme/login.css') }}?v=terracotta-20261214">
+    <link rel="stylesheet" href="{{ asset('css/theme/login.css') }}?v=face-20261229">
 </head>
 <body class="app-ui login-page lg-page" data-no-context>
 <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
@@ -98,12 +98,20 @@
                 <button type="submit" class="lg-submit" id="loginSubmit"><span>دخول</span></button>
             </form>
 
+            <div class="lg-or" aria-hidden="true"><span>أو</span></div>
+            <button type="button" class="lg-face" id="faceLogin" data-ready="{{ $faceReady ? '1' : '0' }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1M15 9.5v1M12 9.5V13h-1M9 15.5c1.8 1.4 4.2 1.4 6 0"/></svg>
+                <span>الدخول ببصمة الوجه</span>
+            </button>
+            <p class="lg-face-note" id="faceNote" role="status" hidden>لتفعيل بصمة الوجه على هذا الهاتف: ادخل بكلمة المرور مرة واحدة، ثم اضغط «بصمة الوجه» في الصفحة الرئيسية.</p>
+
             <p class="lg-hint">يمكنك الدخول بالرقم الوظيفي أو اسم المستخدم. إذا نسيت كلمة المرور، تواصل مع مسؤول النظام.</p>
             <a class="lg-back" href="{{ route('home') }}">العودة إلى بوابة البرامج</a>
         </div>
     </main>
 </div>
 
+@include('partials.face-scanner', ['faceAction' => route('login.face')])
 <script nonce="{{ $cspNonce }}">
     (function () {
         document.querySelectorAll('img[data-hide-on-error]').forEach(function (img) {
@@ -160,6 +168,17 @@
                 submit.disabled = false;
                 submit.classList.remove('busy');
                 submit.querySelector('span').textContent = 'دخول';
+            });
+        }
+
+        var face = document.getElementById('faceLogin');
+        if (face) {
+            face.addEventListener('click', function () {
+                if (face.dataset.ready === '1' && window.FaceScanner) {
+                    window.FaceScanner.open();
+                } else {
+                    document.getElementById('faceNote').hidden = false;
+                }
             });
         }
 
