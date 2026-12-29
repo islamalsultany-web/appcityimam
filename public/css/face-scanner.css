@@ -2,6 +2,7 @@
 .fs-dialog::backdrop { background: rgb(20 14 10 / 72%); }
 .fs-dialog h2 { margin: 0 0 14px; font-size: 1.2rem; }
 .fs-frame { width: min(270px, 70vw, 45dvh); aspect-ratio: 3 / 4; margin: 0 auto; overflow: hidden; border-radius: 50%; border: 5px solid var(--stroke, #ddd); background: #1b1613; transition: border-color .2s; }
+.fs-frame[hidden] { display: none; }
 .fs-frame.ok { border-color: #2f7d8c; }
 .fs-frame.bad { border-color: #a12a1e; }
 .fs-frame video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }

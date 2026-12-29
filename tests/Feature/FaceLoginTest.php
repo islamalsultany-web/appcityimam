@@ -34,6 +34,17 @@ class FaceLoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_a_single_photo_from_the_phone_camera_works_on_http(): void
+    {
+        $user = $this->user();
+        $token = $this->enroll($user);
+
+        $this->faceLogin($token, [$this->face(2)[0]])->assertStatus(422);
+        $this->assertGuest();
+        $this->faceLogin($token, [$this->face(1, 0.01)[0]])->assertOk();
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_another_face_is_rejected_audited_and_rate_limited(): void
     {
         $token = $this->enroll($this->user());

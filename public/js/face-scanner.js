@@ -1,4 +1,8 @@
-/* بصمة الوجه: كاميرا + حركة رأس عشوائية (ضد الصور الثابتة) + إرسال القياسات. الصورة لا تغادر الهاتف. */
+/*
+ * بصمة الوجه. الصورة لا تغادر الهاتف، تُرسل القياسات فقط.
+ * https: كاميرا حيّة + حركة رأس عشوائية ضد الصور الثابتة.
+ * http:  المتصفح يمنع الكاميرا الحيّة، فنفتح تطبيق كاميرا الهاتف لالتقاط صورة واحدة (بلا فحص الحركة).
+ */
 (function () {
     'use strict';
 
@@ -9,8 +13,10 @@
     var frame = document.getElementById('fsFrame');
     var status = document.getElementById('fsStatus');
     var retry = document.getElementById('fsRetry');
+    var photo = document.getElementById('fsPhoto');
     var SAMPLES = 3;
     var TIMEOUT_MS = 45000;
+    var photoMode = !window.isSecureContext;
     var extra = {};
     var stream = null;
     var engine = null;
@@ -126,6 +132,73 @@
         return null;
     }
 
+    function turned(source, width, height, quarter) {
+        var canvas = document.createElement('canvas');
+        canvas.width = quarter ? height : width;
+        canvas.height = quarter ? width : height;
+        var context = canvas.getContext('2d');
+        context.translate(canvas.width / 2, canvas.height / 2);
+        context.rotate(quarter * Math.PI / 2);
+        context.drawImage(source, -width / 2, -height / 2, width, height);
+        return canvas;
+    }
+
+    /* يعيد قياسات الوجه من صورة ملتقطة، أو نص المشكلة. */
+    async function readPhoto(file) {
+        var bitmap = await createImageBitmap(file);
+        var scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height));
+        var width = Math.round(bitmap.width * scale);
+        var height = Math.round(bitmap.height * scale);
+        var options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 });
+        var faces = [];
+
+        // بعض الهواتف تحفظ الصورة مائلة، فنجرّب تدويرها إذا لم يظهر وجه.
+        for (var quarter of [0, 1, -1]) {
+            faces = await faceapi.detectAllFaces(turned(bitmap, width, height, quarter), options).withFaceLandmarks().withFaceDescriptors();
+            if (faces.length) { break; }
+        }
+        bitmap.close();
+
+        faces.sort(function (a, b) { return b.detection.box.width - a.detection.box.width; });
+        if (!faces.length) { return 'لم يظهر وجه في الصورة. التقطها من جديد في إضاءة جيدة.'; }
+        if (faces[1] && faces[1].detection.box.width > faces[0].detection.box.width * 0.6) { return 'يجب أن يظهر وجه واحد فقط في الصورة.'; }
+        if (faces[0].detection.box.width < Math.min(width, height) * 0.2) { return 'قرّب الهاتف من وجهك والتقط الصورة من جديد.'; }
+        var ratio = yaw(faces[0].landmarks);
+        if (ratio < 0.36 || ratio > 0.64) { return 'انظر إلى الكاميرا مباشرة والتقط الصورة من جديد.'; }
+        return [Array.from(faces[0].descriptor)];
+    }
+
+    function startPhoto() {
+        run++;
+        retry.hidden = false;
+        say('التقط صورة واضحة لوجهك بالكاميرا الأمامية.');
+        loadEngine().catch(function () {}); // تجهيز مسبق أثناء التصوير
+        photo.value = '';
+        photo.click();
+    }
+
+    async function photoTaken() {
+        if (!photo.files.length) { return; }
+        var id = ++run;
+        retry.hidden = true;
+        say('جارٍ تحليل الصورة… قد يستغرق أول استخدام بضع ثوانٍ');
+        try {
+            await loadEngine();
+        } catch (error) {
+            if (id === run) { fail('تعذّر تحميل ملفات بصمة الوجه. تحقق من الاتصال ثم أعد المحاولة.'); }
+            return;
+        }
+        var samples;
+        try {
+            samples = await readPhoto(photo.files[0]);
+        } catch (error) {
+            samples = 'تعذّر تحليل الصورة على هذا الهاتف. ادخل بكلمة المرور.';
+        }
+        if (id !== run) { return; }
+        if (typeof samples === 'string') { fail(samples); return; }
+        await finish(id, samples);
+    }
+
     async function send(samples) {
         var response = await fetch(dialog.dataset.action, {
             method: 'POST',
@@ -143,14 +216,18 @@
         return data.redirect;
     }
 
-    async function start() {
+    function start() {
+        if (photoMode) { startPhoto(); } else { startLive(); }
+    }
+
+    async function startLive() {
         var id = ++run;
         retry.hidden = true;
         stopCamera();
         say('جارٍ فتح الكاميرا…');
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            fail(window.isSecureContext ? 'هذا المتصفح لا يدعم الكاميرا.' : 'تعمل الكاميرا فقط عند فتح الموقع عبر رابط آمن يبدأ بـ https.');
+            fail('هذا المتصفح لا يدعم الكاميرا.');
             return;
         }
 
@@ -180,6 +257,10 @@
         if (!samples) { return; }
 
         stopCamera();
+        await finish(id, samples);
+    }
+
+    async function finish(id, samples) {
         say('جارٍ التحقق…', 'ok');
         try {
             var target = await send(samples);
@@ -196,6 +277,11 @@
         if (dialog.open) { dialog.close(); }
     }
 
+    if (photoMode) {
+        frame.hidden = true;
+        retry.textContent = 'فتح الكاميرا';
+        photo.addEventListener('change', photoTaken);
+    }
     retry.addEventListener('click', start);
     document.getElementById('fsClose').addEventListener('click', shut);
     dialog.addEventListener('cancel', shut);

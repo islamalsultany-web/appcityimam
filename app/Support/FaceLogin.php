@@ -18,7 +18,8 @@ class FaceLogin
     public static function sampleRules(): array
     {
         return [
-            'samples' => ['required', 'array', 'list', 'min:3', 'max:5'],
+            // ثلاث لقطات من الكاميرا الحيّة، أو لقطة واحدة من كاميرا الهاتف على http.
+            'samples' => ['required', 'array', 'list', 'min:1', 'max:5'],
             'samples.*' => ['required', 'array', 'list', 'size:'.self::DESCRIPTOR_SIZE],
             'samples.*.*' => ['required', 'numeric', 'between:-1,1'],
         ];
