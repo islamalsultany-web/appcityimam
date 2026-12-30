@@ -419,6 +419,51 @@
             grid-column: 1 / -1;
         }
 
+        .password-input-wrap {
+            position: relative;
+        }
+
+        .password-input-wrap input {
+            padding-inline-end: 44px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            inset-inline-end: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+            background: rgba(22, 146, 255, 0.08);
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .password-toggle svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         /* ── List grid (show page) ── */
         .list-grid {
             list-style: none;

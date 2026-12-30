@@ -35,12 +35,23 @@
 
     <div class="field">
         <label for="password">كلمة المرور</label>
-        <input id="password" name="password" type="password" required>
+        <div class="password-input-wrap">
+            <input id="password" name="password" type="password" required autocomplete="new-password">
+            <button type="button" class="password-toggle" data-password-toggle="password" aria-label="إظهار كلمة المرور" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+        </div>
+        <span class="muted">8 أحرف على الأقل، وحرف واحد على الأقل، ورقم واحد على الأقل.</span>
     </div>
 
     <div class="field">
         <label for="password_confirmation">تأكيد كلمة المرور</label>
-        <input id="password_confirmation" name="password_confirmation" type="password" required>
+        <div class="password-input-wrap">
+            <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password">
+            <button type="button" class="password-toggle" data-password-toggle="password_confirmation" aria-label="إظهار تأكيد كلمة المرور" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+        </div>
     </div>
 
     <div class="field">
@@ -71,5 +82,19 @@
 
         roleSelect.addEventListener('change', toggleScopes);
         toggleScopes();
+
+        document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var input = document.getElementById(button.getAttribute('data-password-toggle'));
+                if (!input) {
+                    return;
+                }
+                var showing = input.type === 'password';
+                input.type = showing ? 'text' : 'password';
+                button.setAttribute('aria-pressed', showing ? 'true' : 'false');
+                var name = input.id === 'password_confirmation' ? 'تأكيد كلمة المرور' : 'كلمة المرور';
+                button.setAttribute('aria-label', (showing ? 'إخفاء ' : 'إظهار ') + name);
+            });
+        });
     })();
 </script>

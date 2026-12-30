@@ -77,8 +77,18 @@ class EmployeeCredentialRules
     public static function validationMessages(): array
     {
         return [
+            'username.required' => 'اسم المستخدم مطلوب.',
             'username.not_in' => 'لا يمكن استخدام الرقم الوظيفي كاسم مستخدم.',
             'username.unique' => 'اسم المستخدم مستخدم مسبقاً، اختر اسماً آخر.',
+            'password.required' => 'كلمة المرور مطلوبة.',
+            'password.confirmed' => 'تأكيد كلمة المرور لا يطابق كلمة المرور.',
+            'password.min' => 'يجب ألا تقل كلمة المرور عن :min حرفاً.',
+            'password.letters' => 'يجب أن تحتوي كلمة المرور على حرف واحد على الأقل.',
+            'password.numbers' => 'يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.',
+            'password.mixed' => 'يجب أن تحتوي كلمة المرور على أحرف كبيرة وصغيرة معاً.',
+            'password.symbols' => 'يجب أن تحتوي كلمة المرور على رمز واحد على الأقل.',
+            'password.uncompromised' => 'كلمة المرور هذه ظهرت في تسريبات معروفة. اختر كلمة مرور أخرى.',
+            'password_confirmation.required' => 'تأكيد كلمة المرور مطلوب.',
         ];
     }
 }
