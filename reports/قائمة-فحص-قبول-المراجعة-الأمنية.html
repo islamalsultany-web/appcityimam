@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>قائمة فحص قبول المراجعة الأمنية — بوابة المنتسب</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; line-height: 1.6; color: #1e293b; margin: 24px; background: #f8fafc; }
+        .page { max-width: 960px; margin: 0 auto; background: #fff; padding: 32px 40px; border: 1px solid #e2e8f0; }
+        h1 { font-size: 1.35rem; margin-bottom: 4px; }
+        .sub { color: #64748b; font-size: 0.9rem; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 24px; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; }
+        th { background: #f1f5f9; }
+        .id { width: 36px; text-align: center; font-weight: bold; }
+        .chk { width: 72px; text-align: center; }
+        .sev { width: 88px; }
+        .pass::before { content: "☐ ناجح"; }
+        .fail::before { content: "☐ فاشل"; }
+        .na::before { content: "☐ لا ينطبق"; }
+        input[type=checkbox] { transform: scale(1.2); }
+        h2 { font-size: 1.05rem; margin: 24px 0 10px; color: #9a3412; border-bottom: 1px solid #fdba74; padding-bottom: 4px; }
+        .note { font-size: 0.85rem; background: #fff7ed; border: 1px solid #fed7aa; padding: 12px 16px; border-radius: 8px; }
+        @media print { body { background: #fff; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>قائمة فحص قبول المراجعة الأمنية</h1>
+    <p class="sub">اسم المختبر: _______________ | التاريخ: _______________ | بيئة الاختبار: ☐ Staging ☐ إنتاج | عنوان URL: _______________</p>
+
+    <div class="note">
+        <strong>تعليمات:</strong> ضع علامة في العمود المناسب. أي «فاشل» يجب أن يُرفق برقم ملاحظة، خطورة، خطوات إعادة الإنتاج، ولقطة شاشة.
+        ملاحظة «غير آمن» في المتصفح وحدها = بند <strong>INF-01</strong> (بنية تحتية) وليس فشل تطبيق تلقائي.
+    </div>
+
+    <h2>أ — البنية التحتية والشبكة</h2>
+    <table>
+        <tr><th class="id">#</th><th>الفحص</th><th class="sev">إن فشل</th><th class="chk">ناجح</th><th class="chk">فاشل</th><th class="chk">N/A</th><th>ملاحظة #</th></tr>
+        <tr><td>INF-01</td><td>البروتوكول HTTP/HTTPS موثّق ومعتمد من اللجنة (تحذير المتصفح متوقع على HTTP)</td><td>معلوماتي</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>INF-02</td><td>المنفذ غير مكشوف للإنترنت العام (وصول داخلي/VPN فقط)</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>INF-03</td><td><code>APP_DEBUG=false</code> على السيرفر (لا تظهر stack trace للزائر)</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>INF-04</td><td>لا يوجد <code>test.php</code> أو ملفات تجريبية في الجذر العام</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>INF-05</td><td>نسخ Laravel خارج <code>public</code> (مجلد عام يشير إلى <code>../laravel</code>)</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h2>ب — المصادقة والجلسات</h2>
+    <table>
+        <tr><th class="id">#</th><th>الفحص</th><th class="sev">إن فشل</th><th class="chk">ناجح</th><th class="chk">فاشل</th><th class="chk">N/A</th><th>ملاحظة #</th></tr>
+        <tr><td>AUTH-01</td><td>الصفحة الرئيسية ولوحات العمل تتطلب تسجيل دخول</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>AUTH-02</td><td>5 محاولات دخول فاشلة تُقيّد المستخدم/IP مؤقتاً</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>AUTH-03</td><td>فشل الدخول يُسجَّل في التدقيق دون تخزين كلمة المرور</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>AUTH-04</td><td>تسجيل الخروج يبطل الجلسة</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>AUTH-05</td><td>2FA مفعّل لمدير النظام (<code>ADMIN_TWO_FACTOR_ENABLED=true</code>)</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>AUTH-06</td><td>منتسب بكلمة افتراضية يُوجَّه لتغيير بيانات الدخول قبل الاستخدام</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h2>ج — التحكم بالوصول (IDOR / الصلاحيات)</h2>
+    <table>
+        <tr><th class="id">#</th><th>الفحص</th><th class="sev">إن فشل</th><th class="chk">ناجح</th><th class="chk">فاشل</th><th class="chk">N/A</th><th>ملاحظة #</th></tr>
+        <tr><td>ACL-01</td><td>مستفسر A لا يفتح استفسار مستفسر B (عرض/طباعة/مرفق)</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>ACL-02</td><td>مجيب خارج اختصاصه لا يجيب على نوع استفسار غير مصرح</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>ACL-03</td><td>غير المدير لا يبحث في متابعة HR إلا برقمه الوظيفي</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>ACL-04</td><td>مستخدم بلا صلاحية <code>users.*</code> لا يفتح إدارة المستخدمين</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>ACL-05</td><td>لا يُمنح دور admin إلا من مدير</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>ACL-06</td><td>تقرير رسمي: قراءة حسب النطاق؛ تعديل/حذف للمالك أو المدير فقط</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>ACL-07</td><td>سجل التدقيق للمدير فقط</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h2>د — حقن، CSRF، رؤوس أمان</h2>
+    <table>
+        <tr><th class="id">#</th><th>الفحص</th><th class="sev">إن فشل</th><th class="chk">ناجح</th><th class="chk">فاشل</th><th class="chk">N/A</th><th>ملاحظة #</th></tr>
+        <tr><td>WEB-01</td><td>POST بدون CSRF token يُرفض</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>WEB-02</td><td>وجود X-Content-Type-Options و CSP على صفحة الدخول</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>WEB-03</td><td>نص استفسار يحتوي &lt;script&gt; لا يُنفَّذ عند العرض (XSS مخزّن)</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>WEB-04</td><td>OWASP ZAP (أو أداة مماثلة): لا High/Medium غير مبررة على staging</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h2>هـ — الملفات والرفع</h2>
+    <table>
+        <tr><th class="id">#</th><th>الفحص</th><th class="sev">إن فشل</th><th class="chk">ناجح</th><th class="chk">فاشل</th><th class="chk">N/A</th><th>ملاحظة #</th></tr>
+        <tr><td>FILE-01</td><td>رفع ملف .php أو .html كمرفق استفسار يُرفض</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>FILE-02</td><td>تحميل مرفق عبر مسار مباشر بدون جلسة يفشل</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>FILE-03</td><td>استيراد Excel للتقارير: امتداد xlsx/xls فقط + حد الحجم</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h2>و — بصمة الوجه (إن مفعّلة)</h2>
+    <table>
+        <tr><th class="id">#</th><th>الفحص</th><th class="sev">إن فشل</th><th class="chk">ناجح</th><th class="chk">فاشل</th><th class="chk">N/A</th><th>ملاحظة #</th></tr>
+        <tr><td>FACE-01</td><td>دخول بالوجه من هاتف غير مفعّل يُرفض</td><td>عالية</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>FACE-02</td><td>بعد تغيير كلمة المرور تتوقف البصمة</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>FACE-03</td><td>محاولات وجه خاطئة تُحدَّ بعدد ثم rate limit</td><td>متوسطة</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h2>ز — سجل الملاحظات (يملأه فريق المراجعة)</h2>
+    <table>
+        <tr><th>رقم</th><th>البند</th><th>الخطورة</th><th>الوصف</th><th>طبقة (تطبيق/بنية)</th><th>حالة الإصلاح</th></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <p><strong>النتيجة:</strong> ☐ مقبول للتشغيل &nbsp; ☐ مقبول بشروط &nbsp; ☐ غير مقبول — مع تواريخ إعادة الاختبار: _______________</p>
+    <p>توقيع رئيس لجنة المراجعة: _______________ &nbsp; توقيع فريق التطبيق: _______________</p>
+</div>
+</body>
+</html>

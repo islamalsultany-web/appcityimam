@@ -6,6 +6,7 @@ use App\Http\Requests\SaveOfficialReportRequest;
 use App\Models\OfficialReport;
 use App\Support\AppAuth;
 use App\Support\AdminRoleGuard;
+use App\Support\ReportExcelUploads;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -33,7 +34,7 @@ class OfficialReportController extends Controller
     {
         $data = $request->validate([
             'files' => 'required_without:uploads|array|min:1',
-            'files.*' => 'required|file',
+            'files.*' => ['required', 'file', 'mimes:xlsx,xls', 'max:'.(int) (ReportExcelUploads::MAX_BYTES / 1024)],
             'uploads' => 'required_without:files|array|min:1',
             'uploads.*' => 'required|uuid|distinct',
             'domain' => 'required|in:auto,tasks,hr,maintenance,general',

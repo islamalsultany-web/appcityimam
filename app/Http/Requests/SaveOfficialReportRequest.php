@@ -2,11 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesAppPermissions;
+use App\Models\OfficialReport;
+use App\Support\AdminRoleGuard;
+use App\Support\AppAuth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class SaveOfficialReportRequest extends FormRequest
 {
+    use AuthorizesAppPermissions;
     public function withValidator($validator): void
     {
         $validator->after(function ($validator): void {
@@ -25,7 +30,20 @@ class SaveOfficialReportRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return true;
+        if (! $this->appCan('official-reports.access')) {
+            return false;
+        }
+
+        $report = $this->route('official_report');
+
+        if ($report instanceof OfficialReport) {
+            $user = AppAuth::user($this);
+
+            return $user !== null
+                && (AdminRoleGuard::isAdmin($user) || (int) $report->user_id === (int) $user->id);
+        }
+
+        return AppAuth::user($this) !== null;
     }
 
     public function rules(): array

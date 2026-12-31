@@ -14,6 +14,12 @@ class SyncEmployeeLoginPasswords extends Command
 
     public function handle(): int
     {
+        if (! app()->environment('local', 'testing')) {
+            $this->error('هذا الأمر متاح فقط في بيئة التطوير (local/testing). لا تشغّله على خادم الإنتاج.');
+
+            return self::FAILURE;
+        }
+
         $dryRun = (bool) $this->option('dry-run');
         $updated = 0;
         $skipped = 0;

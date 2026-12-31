@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مذكرة فنية — أمن التطبيق وفصل المسؤوليات عن البنية التحتية</title>
+    <style>
+        :root { --ink: #1e293b; --muted: #64748b; --line: #e2e8f0; --accent: #b45309; --bg: #f8fafc; }
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.75; color: var(--ink); background: var(--bg); margin: 0; padding: 24px; }
+        .page { max-width: 900px; margin: 0 auto; background: #fff; padding: 40px 48px; border: 1px solid var(--line); box-shadow: 0 4px 24px rgba(15,23,42,.06); }
+        h1 { font-size: 1.45rem; margin: 0 0 8px; color: #0f172a; }
+        h2 { font-size: 1.1rem; margin: 28px 0 12px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+        h3 { font-size: 1rem; margin: 18px 0 8px; }
+        p, li { font-size: 0.95rem; }
+        .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 0.9rem; }
+        th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: right; vertical-align: top; }
+        th { background: #f1f5f9; font-weight: 700; }
+        .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+        .tag-app { background: #dcfce7; color: #166534; }
+        .tag-infra { background: #ffedd5; color: #9a3412; }
+        .tag-shared { background: #e0e7ff; color: #3730a3; }
+        .sign { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        .sign div { border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.9rem; color: var(--muted); }
+        @media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>مذكرة فنية لفريق المراجعة واللجان</h1>
+    <p class="meta">
+        <strong>الموضوع:</strong> فصل مسؤولية أمن تطبيق بوابة المنتسب عن إعدادات الشبكة والسيرفر (HTTP / HTTPS)<br>
+        <strong>اسم النظام:</strong> بوابة المنتسب — استفسارات، مستخدمون، تقارير رسمية، متابعة إدارية<br>
+        <strong>بيئة التشغيل الحالية (مثال):</strong> عنوان داخلي <code>172.17.x.x</code> منفذ <code>8088</code> — اتصال HTTP (المتصفح يعرض «غير آمن»)<br>
+        <strong>التاريخ:</strong> _______________ &nbsp;|&nbsp; <strong>إصدار المذكرة:</strong> 1.0
+    </p>
+
+    <h2>1. الهدف من المذكرة</h2>
+    <p>
+        توثيق ما يقدّمه <strong>فريق التطبيق</strong> من ضوابط أمنية في الكود وقاعدة البيانات، وما يقع تحت
+        <strong>مسؤولية البنية التحتية والشبكة</strong>، حتى تتم المراجعة الأمنية على أساس معايير موحّدة (وليس على شريط
+        «غير آمن» في المتصفح وحده). هذه المذكرة تدعو إلى مراجعة منهجية قابلة للإثبات والإصلاح.
+    </p>
+
+    <h2>2. توضيح HTTP و HTTPS (لغير التقنيين)</h2>
+    <table>
+        <tr><th>المصطلح</th><th>المعنى</th></tr>
+        <tr>
+            <td>HTTP</td>
+            <td>اتصال بين المتصفح والسيرفر <strong>بدون تشفير</strong> على مستوى القناة. المتصفح يحذّر «غير آمن».</td>
+        </tr>
+        <tr>
+            <td>HTTPS</td>
+            <td>نفس الاتصال مع <strong>تشفير TLS</strong> وشهادة رقمية. يحمي كلمة المرور والجلسة من المراقبة على الشبكة.</td>
+        </tr>
+        <tr>
+            <td>ملاحظة مهمة</td>
+            <td>تحذير المتصفح <strong>لا يعني بالضرورة وجود ثغرة في برنامج Laravel</strong>؛ يعني غياب TLS على هذا العنوان.</td>
+        </tr>
+    </table>
+    <p>
+        قرار تشغيل النظام على HTTP داخل شبكة خاصة هو <span class="tag tag-infra">قرار بنية تحتية</span>.
+        عند اعتماد HTTP، يُفترض أن الشبكة مقسّمة وموثوقة داخل المؤسسة، وأن مراقبة القنوات غير المشفّرة مقبولة سياسياً.
+    </p>
+
+    <h2>3. جدول فصل المسؤوليات</h2>
+    <table>
+        <tr><th>البند</th><th>المالك</th><th>الوضع / الإجراء</th></tr>
+        <tr>
+            <td>شهادة SSL، المنفذ 443، إعادة التوجيه إلى HTTPS</td>
+            <td><span class="tag tag-infra">البنية التحتية</span></td>
+            <td>حسب سياسة المؤسسة الحالية: HTTP على منفذ داخلي</td>
+        </tr>
+        <tr>
+            <td>جدار ناري، VLAN، VPN، من يصل إلى <code>172.17.x.x</code></td>
+            <td><span class="tag tag-infra">البنية التحتية</span></td>
+            <td>يُوثَّق في مخطط الشبكة</td>
+        </tr>
+        <tr>
+            <td><code>APP_DEBUG=false</code>، <code>APP_ENV=production</code> على السيرفر</td>
+            <td><span class="tag tag-shared">مشترك</span></td>
+            <td>فريق التشغيل + فريق التطبيق عند النشر</td>
+        </tr>
+        <tr>
+            <td>تسجيل الدخول، الجلسات، CSRF، رؤوس أمان، CSP</td>
+            <td><span class="tag tag-app">التطبيق</span></td>
+            <td>مفعّل في المشروع</td>
+        </tr>
+        <tr>
+            <td>الصلاحيات (Spatie)، وسيط <code>permission</code>، منع IDOR في الاستفسارات والمرفقات</td>
+            <td><span class="tag tag-app">التطبيق</span></td>
+            <td>مطبّق مع اختبارات Feature</td>
+        </tr>
+        <tr>
+            <td>Rate limit على الدخول، 2FA للمدير، بصمة الوجه (اختياري)</td>
+            <td><span class="tag tag-app">التطبيق</span></td>
+            <td>2FA يُفعَّل عبر <code>ADMIN_TWO_FACTOR_ENABLED=true</code></td>
+        </tr>
+        <tr>
+            <td>رفع الملفات (توقيع بايتي + MIME + امتداد)</td>
+            <td><span class="tag tag-app">التطبيق</span></td>
+            <td>مرفقات الاستفسارات؛ Excel للتقارير بحد حجم</td>
+        </tr>
+        <tr>
+            <td>سجل التدقيق <code>audit_logs</code> (دخول، فشل، متابعة، مستخدمين…)</td>
+            <td><span class="tag tag-app">التطبيق</span></td>
+            <td>عرض السجل لمدير النظام فقط</td>
+        </tr>
+        <tr>
+            <td>نسخ احتياطي DB، صلاحيات SSH، تحديث نظام التشغيل</td>
+            <td><span class="tag tag-infra">البنية التحتية</span></td>
+            <td>خارج نطاق كود التطبيق</td>
+        </tr>
+    </table>
+
+    <h2>4. ملخص ضوابط التطبيق (للمرجع)</h2>
+    <ul>
+        <li>جميع العمليات الحساسة خلف تسجيل دخول؛ المسارات الإدارية خلف صلاحيات مسمّاة.</li>
+        <li>منع المستفسر من رؤية استفسار غيره؛ منع غير المدير من البحث في متابعة HR عن منتسب آخر.</li>
+        <li>كلمات المرور: Bcrypt، قواعد 8 أحرف + حرف + رقم، إجبار تغيير بعد استيراد Excel ضعيف.</li>
+        <li>منع منح دور <code>admin</code> إلا من مدير نظام.</li>
+        <li>بصمة الوجه: لا تخزين صور؛ ربط بالهاتف؛ توقف عند تغيير كلمة المرور؛ على HTTP وضع صورة واحدة (موثّق).</li>
+        <li>أمر Artisan الخطير <code>users:sync-employee-passwords</code> مقيّد ببيئة التطوير فقط (لا يُشغَّل على الإنتاج).</li>
+    </ul>
+
+    <h2>5. مخاطر مقبولة عند HTTP (يجب إقرار اللجنة)</h2>
+    <table>
+        <tr><th>المخاطرة</th><th>التخفيف المتاح بدون HTTPS</th></tr>
+        <tr><td>مراقبة كلمة المرور على الشبكة</td><td>شبكة داخلية معزولة؛ عدم استخدام Wi‑Fi عام؛ سياسة استخدام</td></tr>
+        <tr><td>سرقة جلسة (Session hijacking)</td><td>HttpOnly للكوكيز؛ مدة جلسة محدودة؛ تسجيل خروج؛ عدم مشاركة الحساب</td></tr>
+        <tr><td>بصمة الوجه أضعف</td><td>توعية المستخدم؛ عدم تفعيل البصمة على هاتف مشترك</td></tr>
+    </table>
+
+    <h2>6. طلب رسمي من فريق المراجعة</h2>
+    <ol>
+        <li>إجراء مراجعة وفق <strong>قائمة فحص قبول</strong> المرفقة (ملف منفصل)، وليس الاكتفاء بملاحظة «الموقع غير آمن».</li>
+        <li>تسليم <strong>ملاحظات مرقّمة</strong> بدرجة الخطورة (عالية / متوسطة / منخفضة / معلوماتية) ومسار إعادة الاختبار.</li>
+        <li>توفير <strong>بيئة staging</strong> بنفس إعداد الإنتاج قبل أي نشر عام أو بيان إعلامي عن ثغرة.</li>
+        <li>الفصل بين ملاحظات <strong>البنية التحتية</strong> وملاحظات <strong>التطبيق</strong> في التقرير النهائي.</li>
+    </ol>
+
+    <h2>7. المراجع المقترحة للمراجعة</h2>
+    <p>OWASP Top 10، OWASP ASVS (مستوى 2 للتطبيقات الداخلية)، اختبار يدوي/ألي (مثل OWASP ZAP) على بيئة staging.</p>
+
+    <h2>8. التوصيات الفورية على السيرفر (بدون HTTPS)</h2>
+    <ul>
+        <li><code>APP_DEBUG=false</code> و <code>APP_ENV=production</code></li>
+        <li><code>ADMIN_TWO_FACTOR_ENABLED=true</code> لحسابات مدير النظام</li>
+        <li>تقييد الوصول إلى المنفذ 8088 بعناوين الشبكة الداخلية فقط (جدار ناري)</li>
+        <li>صلاحية تصدير Excel للمستخدمين على أقل عدد ممكن</li>
+        <li>حذف أي ملفات اختبار (<code>test.php</code>) من مجلد الويب العام</li>
+    </ul>
+
+    <div class="sign">
+        <div>معدّ المذكرة / فريق التطبيق<br>الاسم: _______________<br>التوقيع: _______________<br>التاريخ: _______________</div>
+        <div>اعتماد فريق البنية التحتية<br>الاسم: _______________<br>التوقيع: _______________<br>التاريخ: _______________</div>
+    </div>
+    <p class="meta" style="margin-top:24px">مرفق: <strong>قائمة-فحص-قبول-المراجعة-الأمنية.html</strong> — للتأشير أثناء الاختبار.</p>
+</div>
+</body>
+</html>
